@@ -116,6 +116,7 @@ html.app .bhead{padding-top:38px}html.app .bback{top:34px}html.app .sky{padding-
 #boards{grid-template-columns:repeat(3,minmax(0,1fr))!important}#boards button{flex-direction:column;gap:3px!important;padding:10px 4px!important;text-align:center!important}#boards #lblev{background:linear-gradient(120deg,#12563f,#0b3a2c)}#board .tabs{grid-template-columns:1fr 1fr 1fr!important}.pod i small:first-child{display:inline;margin-right:4px}
 #me .pb svg+svg{position:absolute;right:-12%;bottom:-10%;width:54%}#me #melv{font-weight:800;color:inherit}.lb{display:block;height:9px;border-radius:9px;background:#0003;overflow:hidden;margin-top:5px}.lb i,.lb em{display:block!important;height:100%;padding:0!important;border-radius:9px!important;background:var(--l,#5fe39a)!important;transition:width .9s cubic-bezier(.2,.8,.2,1)}
 #devtop{display:flex;align-items:center;gap:14px;max-width:420px;margin:16px auto 0;padding:11px 18px 11px 12px;border-radius:24px;background:#123524;border:2px solid #ffd43b;color:#fff3d1;text-align:left}#devtop[hidden]{display:none}#devtop>.pb,#devtop>svg{width:62px;flex:none}#devtop .pb>svg{width:100%;display:block}#devtop .pb>svg+svg{position:absolute;right:-12%;bottom:-8%;width:52%}#devtop>div{flex:1;min-width:0}#devtop b{font-size:20px;line-height:1.2}#devtop small{display:block;font-size:14.500px}#devtop em{font:800 34px/1 "Baloo 2",Nunito,sans-serif;color:#ffd43b}#devtop .dev{background:#ffd43b;color:#123524}
+#bretry{display:block;margin:12px auto 0;min-height:46px;padding:0 24px;border-radius:99px;background:var(--out);color:#fff;font-weight:800}
 .dev{display:inline-block;text-decoration:none;font:800 12px/1 Nunito,sans-serif;letter-spacing:.06em;background:#123524;color:#ffd43b;border-radius:99px;padding:4px 8px;margin-left:7px;vertical-align:2px}
 .lvc{display:flex;align-items:center;gap:14px;margin-top:10px;padding:12px 16px 12px 12px;border-radius:24px;background:#24123a;color:#fff3d1;text-align:left}.lvc>svg{width:62px;flex:none}.lvc>div{flex:1;min-width:0}.lvc b{font:800 24px/1.1 "Baloo 2",Nunito,sans-serif}.lvc small{display:block;font-size:14.500px;font-weight:600;color:#e6d6f5}.lvc u{text-decoration:none;font-weight:800;color:var(--l)}.lvc .lb{background:#ffffff26}.lvc p{display:flex;flex-wrap:wrap;gap:2px 12px;margin:7px 0 0;font-size:14px;font-weight:700}.lvc.up>svg{animation:lvp .7s cubic-bezier(.2,1.6,.4,1) both}@keyframes lvp{from{transform:scale(.2) rotate(-25deg)}}@media(prefers-reduced-motion:reduce){.lvc.up>svg{animation:none}.lb i{transition:none}}#srep .lvc{margin:12px 0}
 #ranks{list-style:none;margin:0;padding:14px 12px 0;display:grid;gap:6px}#ranks li{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:18px;background:var(--line)}#ranks li>b{width:28px;text-align:center;font-size:17px;flex:none}#ranks svg{width:42px;flex:none}#ranks span{flex:1;font-weight:800;font-size:17px;line-height:1.2}#ranks small{display:block;font-size:13px;font-weight:600;color:var(--soft)}#ranks em{font:800 24px/1 "Baloo 2",Nunito,sans-serif;font-style:normal}#ranks .you{background:#ffd43b;color:#1b0d24}#ranks .you small{color:#4d3a20}
@@ -1579,6 +1580,9 @@ const BOARD='left-on-read-d2a65',LB=`https://firestore.googleapis.com/v1/project
 const BAD=/n[i1!l]+([gq69]{2,}|[gq69](a|4|@|uh))|^ng+[a4]|f[a4@]+g(g|s|$)|r[e3]t[a4]rd|k[i1]ke|ch[i1]nk|sp[i1]c(k|$)|tr[a4]nn|c[u]nt|(^|[^gd])r[a4]p[e3]|h[i1]tl|naz[i1]|kkk|p[e3]d[o0]/i;
 const nick=v=>String(v??'').normalize('NFKC').replace(/[^\p{L}\p{N} ._!-]/gu,'').replace(/\s+/g,' ').trim().slice(0,14),rude=n=>BAD.test(n.replace(/[ ._!-]/g,''));
 if(!/^[a-z0-9]{12}$/.test(S.pid||'')){S.pid=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghijklmnopqrstuvwxyz012345'[b&31]).join('')}
+// nothing waits on the internet forever: give up after 8 seconds, and try reading scores twice
+const net=(u,o)=>{const a=new AbortController,t=setTimeout(()=>a.abort(),8000);return fetch(u,{...o,signal:a.signal}).finally(()=>clearTimeout(t))},netTwice=(u,o)=>net(u,o).catch(()=>net(u,o));
+let posted=0,kept={};try{kept=JSON.parse(localStorage.getItem('lorBoards')||'{}')||{}}catch(e){} // the last boards this phone saw
 const cache={};let tab='w';
 const SEASON='2027-01-01T19:42:19.000Z';
 if(S.se!=SEASON){S.se=SEASON;S.lb=null;S.sent=S.sentR=0;S.sig='';S.rg=0;if(S.rp>=0)S.peak=S.rp}
@@ -1606,12 +1610,12 @@ const typedXP=(good,acc)=>Math.round(good/5*2*acc/100);
 const postLv=()=>once('l',send3);
 async function send3(){ // one line per level, or the same one again after a new name
  if(!BOARD||!S.nick||!(S.xp>0)||(S.sentL>0&&lvOf(S.sentL)>=lvOf(S.xp)&&S.sigL==S.nick))return;const x=S.xp,n=S.nick;
- try{const q=await fetch(LB+'/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{stringValue:n},w:{integerValue:'1'},c:{stringValue:'#'+x.toString(36).padStart(6,'0')},l:{integerValue:'30'},x:{booleanValue:false},p:{stringValue:S.pid}}})});if(q.ok){S.sentL=x;S.sigL=n;save();delete cache.l}}catch(e){}
+ try{const q=await net(LB+'/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{stringValue:n},w:{integerValue:'1'},c:{stringValue:'#'+x.toString(36).padStart(6,'0')},l:{integerValue:'30'},x:{booleanValue:false},p:{stringValue:S.pid}}})});if(q.ok){S.sentL=x;S.sigL=n;save();posted++;delete cache.l}}catch(e){}
 }
 async function loadLv(limit=100){
  if(!BOARD)return S.xp>0?[{p:S.pid,n:S.nick||'You',w:S.xp}]:[];
  if(cache.l&&Date.now()-cache.l.at<45000)return cache.l.L;const c=(op,v)=>({fieldFilter:{field:{fieldPath:'c'},op,value:{stringValue:v}}});
- const q=await fetch(LB+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],where:{compositeFilter:{op:'AND',filters:[c('GREATER_THAN_OR_EQUAL','#'),c('LESS_THAN','$')]}},orderBy:[{field:{fieldPath:'c'},direction:'DESCENDING'}],limit}})});
+ const q=await netTwice(LB+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],where:{compositeFilter:{op:'AND',filters:[c('GREATER_THAN_OR_EQUAL','#'),c('LESS_THAN','$')]}},orderBy:[{field:{fieldPath:'c'},direction:'DESCENDING'}],limit}})});
  if(!q.ok)throw 0;const seen=new Map,D=(await q.json()).filter(d=>d.document);
  for(const d of D){const f=d.document.fields||{},p0=f.p?.stringValue,p=SAME[p0]||p0,n=nick(f.n?.stringValue),at=d.document.createTime||'',m=/^#([0-9a-z]{6})$/.exec(f.c?.stringValue||''),w=m?parseInt(m[1],36):0;if(!p||!n||rude(n)||!(w>0&&w<=XPMAX))continue;
   const had=seen.get(p);if(!had)seen.set(p,{p,n,w,at});else if(at>had.at){had.n=n;had.at=at}}
@@ -1623,18 +1627,18 @@ const going={},once=(k,f)=>going[k]||(going[k]=f().finally(()=>{delete going[k]}
 const post=()=>once('w',send1),postRank=()=>once('r',send2);
 async function send1(){ // sends a new best, or the same one again after a new name or picture. Offline ones go out next time
  const m=S.lb,sig=S.nick+S.av;if(!BOARD||!S.nick||!m||(S.sent||0)>=m.w&&S.sig==sig)return;
- try{const q=await fetch(LB+'/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{stringValue:S.nick},w:{integerValue:String(m.w)},c:{stringValue:b36(Math.max(0,CI.indexOf(m.c)))+'~'+S.av},l:{integerValue:String(m.l)},x:{booleanValue:m.x},p:{stringValue:S.pid}}})});
-  if(q.ok){S.sent=m.w;S.sig=sig;save();delete cache.w}}catch(e){}
+ try{const q=await net(LB+'/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{stringValue:S.nick},w:{integerValue:String(m.w)},c:{stringValue:b36(Math.max(0,CI.indexOf(m.c)))+'~'+S.av},l:{integerValue:String(m.l)},x:{booleanValue:m.x},p:{stringValue:S.pid}}})});
+  if(q.ok){S.sent=m.w;S.sig=sig;save();posted++;delete cache.w}}catch(e){}
 }
 async function send2(){ // highest rank reached, sent every 25 points so one climber does not fill the list
  const v=Math.floor(S.peak/25)*25;if(!BOARD||!S.nick||!S.rg||!placed()||v<1||(S.sentR||0)>=v)return;
- try{const q=await fetch(LB+'/ranked',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{stringValue:S.nick},r:{integerValue:String(v)},p:{stringValue:S.pid}}})});if(q.ok){S.sentR=v;save();delete cache.r}}catch(e){}
+ try{const q=await net(LB+'/ranked',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{stringValue:S.nick},r:{integerValue:String(v)},p:{stringValue:S.pid}}})});if(q.ok){S.sentR=v;save();posted++;delete cache.r}}catch(e){}
 }
 async function load(t,limit=60){
  if(t=='l')return loadLv();
  if(!BOARD){const m=S.lb,n=S.nick||'You';return t=='w'?(m?[{...m,p:S.pid,n}]:[]):placed()&&S.peak>0?[{p:S.pid,n,w:S.peak}]:[]}
  if(cache[t]&&Date.now()-cache[t].at<45000)return cache[t].L;const f0=t=='w'?'w':'r',max=t=='w'?TOP:3000;
- const q=await fetch(LB+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:t=='w'?'scores':'ranked'}],where:{fieldFilter:{field:{fieldPath:f0},op:'LESS_THAN_OR_EQUAL',value:{integerValue:String(max)}}},orderBy:[{field:{fieldPath:f0},direction:'DESCENDING'}],limit}})});
+ const q=await netTwice(LB+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:t=='w'?'scores':'ranked'}],where:{fieldFilter:{field:{fieldPath:f0},op:'LESS_THAN_OR_EQUAL',value:{integerValue:String(max)}}},orderBy:[{field:{fieldPath:f0},direction:'DESCENDING'}],limit}})});
  if(!q.ok)throw 0;const seen=new Map,out=[],D=(await q.json()).filter(d=>d.document);
  for(const d of D){const f=d.document.fields||{},p0=f.p?.stringValue,p=SAME[p0]||p0,n=nick(f.n?.stringValue),w=+f[f0]?.integerValue,at=d.document.createTime||'',[c0,a]=String(f.c?.stringValue||'').split('~'),c=/^[0-9a-z]$/.test(c0)?CI[parseInt(c0,36)]||'all':c0;if(!p||!n||c[0]=='#'||at<SEASON||rude(n)||!(w>0&&w<=max))continue;
   const row={p,n,w,c,av:okAv(a)?a:'',at,l:+f.l?.integerValue||60,x:!!f.x?.booleanValue},had=seen.get(p);
@@ -1648,8 +1652,8 @@ const lenName=l=>l==30?'30 sec':l/60+' min';
 async function board(t=tab){
  tab=t;const R=t=='r',V=t=='l';show('board');$('tL').setAttribute('aria-pressed',V);$('tW').setAttribute('aria-pressed',!R&&!V);$('tR').setAttribute('aria-pressed',R);$('bsub').textContent=V?'Everybody’s account level':R?'Highest rank everybody has reached':'Everybody\'s best words per minute';$('bname').value=S.nick||'';$('bjt').textContent=S.nick?'Change your nickname':'Get on the leaderboard';$('bjb').textContent=S.nick?'Save':'Join';$('bmove').hidden=!!S.nick;
  $('podium').innerHTML='';$('ranks').innerHTML='';$('devtop').hidden=true;$('bnote').textContent='Loading scores...';
- let L;try{await post();if(R){await postRank();await load('w').catch(()=>{})}if(V){await postLv();await load('w').catch(()=>{})}L=(await load(t)).map(x=>({...x,...((R||V)&&people[x.p]?{n:people[x.p].n,av:people[x.p].av}:{}),...(x.p==S.pid&&S.nick?{n:S.nick,av:S.av,...(V?{w:Math.max(x.w,S.xp)}:{})}:{})}));if(V)L.sort((a,b)=>b.w-a.w)}catch(e){if(tab!=t)return;$('bnote').textContent=navigator.onLine===false?'You are offline. The leaderboard needs internet.':'The leaderboard is not loading right now. Try again in a bit.';return}
- if(tab!=t)return;const who=id=>C.find(c=>c.id==id)||C[0],bd=(w,p)=>V?lvBadge(lvOf(w),p):badge(w),pic=(x,m)=>R||V?x.av?`<span class="pb">${avatar(x.av,m)}${bd(x.w,x.p)}</span>`:bd(x.w,x.p):x.av?avatar(x.av,m):face(who(x.c),m),chat=x=>x.c=='all'?'Everyone':who(x.c).n;
+ const draw=(L,old)=>{
+ const who=id=>C.find(c=>c.id==id)||C[0],bd=(w,p)=>V?lvBadge(lvOf(w),p):badge(w),pic=(x,m)=>R||V?x.av?`<span class="pb">${avatar(x.av,m)}${bd(x.w,x.p)}</span>`:bd(x.w,x.p):x.av?avatar(x.av,m):face(who(x.c),m),chat=x=>x.c=='all'?'Everyone':who(x.c).n;
  const pod=i=>{const x=L[i];return x?`<div class="pod">${pic(x,i==0?'ok':i==1?'wait':'odd')}<b>${esc(x.n)}</b><i>${V?`<small>Level</small>${lvOf(x.w)}`:`${x.w}<small>${R?'points':'WPM'}</small>`}</i></div>`:'<div class="pod"></div>'};
  if(V){const d=L.find(x=>x.p==S.pid&&isDev(x.p))||L.find(x=>isDev(x.p));L=L.filter(x=>!isDev(x.p));if(d){$('devtop').innerHTML=`${pic(d,'ok')}<div><b>${esc(d.n)}${d.p==S.pid?' (you)':''}<u class="dev">DEV</u></b><small>Made the game. Max level.</small></div><em>${lvOf(d.w)}</em>`;$('devtop').hidden=false}}
  $('podium').innerHTML=L.length?pod(1)+pod(0)+pod(2):'';
@@ -1657,6 +1661,12 @@ async function board(t=tab){
  if(!BOARD){$('bnote').textContent=(L.length?'':V?isDev(S.pid)?'Number one is open for players. ':'Finish a round to earn XP. ':R?'Finish 3 ranked games to get a rank. ':'Play a timed round to get a score. ')+'Other players show up here once the leaderboard is connected.';return}
  const m=S.lb,on=L.slice(0,50).some(x=>x.p==S.pid);
  $('bnote').textContent=V&&!L.length?'Number one is wide open. Who’s taking it?':V&&isDev(S.pid)?'Every round you finish gives XP. Fast, clean typing gives more.':!L.length?'Nobody is on here yet. Be the first.':!S.nick?'':V?(on?'Every round you finish gives XP. Fast, clean typing gives more.':S.xp?'Level up more to make the top 50.':'Finish a round to earn XP and get on here.'):R?(placed()?on?'':'Climb higher to make the top 50.':'Finish your 3 placement games to get on here.'):!m?'Play a timed round to get a score.':on?'':`Your best is ${m.w} WPM. You need ${(L[49]||L.at(-1)).w+1} to make the top 50.`;
+ if(old)$('bnote').textContent='Checking for new scores...'};
+ const mine=()=>tab==t&&!$('board').hidden,get=async()=>{const[a]=await Promise.all([load(t),R||V?load('w').catch(()=>{}):0]),L=a.map(x=>({...x,...((R||V)&&people[x.p]?{n:people[x.p].n,av:people[x.p].av}:{}),...(x.p==S.pid&&S.nick?{n:S.nick,av:S.av,...(V?{w:Math.max(x.w,S.xp)}:{})}:{})}));if(V)L.sort((a,b)=>b.w-a.w);if(BOARD){kept[t]=L.slice(0,60);try{localStorage.setItem('lorBoards',JSON.stringify(kept))}catch(e){}}return L};
+ const had=BOARD&&Array.isArray(kept[t])&&kept[t].length,n0=posted,sending=Promise.all([post(),R?postRank():0,V?postLv():0]).catch(()=>{});
+ if(had)draw(kept[t],true);
+ try{const L=await get();if(!mine())return;draw(L)}catch(e){if(!mine())return;$('bnote').innerHTML=(navigator.onLine===false?'You are offline.':'Your internet is being slow.')+(had?' These are the last scores you saw.':' The scores didn’t load.')+' <button type="button" id="bretry">Try again</button>';return}
+ await sending;if(posted>n0&&mine()){delete cache[t];delete cache.w;try{const L=await get();if(mine())draw(L)}catch(e){}} // your own new score just landed
 }
 // a name belongs to whoever is already on the board with it
 async function claim(v){const n=nick(v);if(!n)return'Type a nickname.';if(rude(n))return'Pick a different one.';
@@ -1802,7 +1812,7 @@ function over(){
  stop();show('end');if(up||E.up||(rec&&old!=null&&!rk))party('',$('end'));
  $('again').disabled=true;setTimeout(()=>$('again').disabled=false,500); // stray thumb taps
 }
-$('lbopen').onclick=()=>board('w');$('lbrank').onclick=()=>board('r');$('eboard').onclick=()=>{const t=rk?'r':'w';putBack();board(t)};$('bback').onclick=home;$('tW').onclick=()=>board('w');$('tR').onclick=()=>board('r');$('tL').onclick=$('lblev').onclick=()=>board('l');
+$('lbopen').onclick=()=>board('w');$('lbrank').onclick=()=>board('r');$('eboard').onclick=()=>{const t=rk?'r':'w';putBack();board(t)};$('bback').onclick=home;$('bnote').onclick=e=>{if(e.target.id=='bretry')board()};$('tW').onclick=()=>board('w');$('tR').onclick=()=>board('r');$('tL').onclick=$('lblev').onclick=()=>board('l');
 $('bjoin').onsubmit=async e=>{e.preventDefault();if(await joinAs($('bname').value,$('bname'))){$('bname').blur();delete cache.w;delete cache.r;delete cache.l;board()}};
 $('ejoin').onsubmit=async e=>{e.preventDefault();if(await joinAs($('ename').value,$('ename'))){$('ename').blur();const t=rk?'r':'w';putBack();board(t)}};
 $('again').onclick=()=>rk?ranked():start(pick,chal);
