@@ -1,5 +1,5 @@
 // saves the game for offline play. The name changes with every version, which is what makes phones update
-const V='left-on-read-ab8b0845';
+const V='left-on-read-79fe5f67';
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(['./','manifest.webmanifest','icon-192.png','icon-180.png'].map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('left-on-read-')&&n!=V).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 // game page: newest when online, saved copy when not. Everything else: saved copy first
