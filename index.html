@@ -2214,5 +2214,5 @@ if(SAME[S.pid])mergeSave({nick:S.nick,pid:MINE,av:'z0000',best:{'all,rush,raw':5
 if(!okAv(S.av)){S.av=S.pid==MINE?'z0000':rndAv();save()}
 home();invited();
 }</script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>{if(/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)navigator.serviceWorker.getRegistrations().then(l=>l.forEach(x=>{if(/left-on-read/.test(x.scope+(x.active?.scriptURL||'')))x.unregister()})).catch(()=>{});else navigator.serviceWorker.register('sw.js').catch(()=>{})})</script>
 </body></html>
