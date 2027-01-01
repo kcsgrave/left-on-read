@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Left on read</title>
+<meta name="claude:search" content="A typing speed game for phones, played inside a pretend text-message app. The player picks a contact from an inbox, then thumbs out the reply shown before time or the contact's patience runs out. It reports words per minute, accuracy, clean streaks and troublesome keys. Characters roast typos, and a code lets a friend play the same texts. Has sounds. Styled as a real phone: a sunset apartment block of cartoon characters, an inbox, and a wallpaper for every chat. Also: texting game, thumb typing test, mobile WPM test.">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Left on read"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#24103a" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#ffcf3f" media="(prefers-color-scheme: light)">
+<meta name="description" content="Thumb typing game. Text the reply before they leave you on read."><meta property="og:title" content="Left on read"><meta property="og:description" content="Text the reply before they lose patience. How fast are your thumbs?"><meta property="og:image" content="https://kcsgrave.github.io/left-on-read/preview.png"><meta property="og:url" content="https://kcsgrave.github.io/left-on-read/"><meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--sky1:light-dark(#ffcf3f,#24103a);--sky2:light-dark(#ff9d5c,#8c2f63);--sky3:light-dark(#ff7f6e,#f0705a);--sheet:light-dark(#fffaf0,#1c0f27);color-scheme:light dark;--bg:light-dark(#ffd43b,#2b0f36);--ink:light-dark(#23102e,#fff3d1);--card:light-dark(#fffdf5,#3d1b4b);--soft:light-dark(#6a5570,#cdb3d4);--out:#2f4bff;--hot:light-dark(#d81e4a,#ff7d93);--line:light-dark(#23102e26,#fff3d12e);--sun:#ffd43b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sheet);color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,.big{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;line-height:1;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{width:100%;max-width:540px;margin:0 auto}
+/* every chat is themed from two colours: --c (theirs) and --me (your bubbles) */
+.th{--paper:light-dark(color-mix(in oklab,var(--c) 26%,#fff),oklch(from var(--c) .23 calc(c*.33) h));--bar2:light-dark(color-mix(in oklab,var(--c) 46%,#fff),oklch(from var(--c) .33 calc(c*.44) h));--them:light-dark(#fff,oklch(from var(--c) .42 calc(c*.38) h));--doodle:light-dark(color-mix(in oklab,var(--c) 74%,#5b3a50),oklch(from var(--c) .5 calc(c*.8) h))}
+.wall{position:absolute;inset:0;background:var(--doodle);opacity:.5;-webkit-mask:var(--w) 0 0/190px;mask:var(--w) 0 0/190px;pointer-events:none}
+.pill{background:var(--out);color:#fff;border-radius:99px;font-weight:800;padding:12px 24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#home{background:var(--sheet)}
+.sky{position:relative;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 52%,var(--sky3));padding:22px 16px 0}
+.sky>svg.bgd{position:absolute;inset:0;width:100%;height:100%}
+.sky h1{position:relative;font-size:clamp(44px,14.5vw,68px);letter-spacing:-.02em;color:light-dark(#2b0f36,#fff3d1)}
+.sky p{position:relative;margin:4px 0 0;font-weight:700;color:light-dark(#2b0f36,#ffe9c9);max-width:31ch;line-height:1.3}
+.bld{position:relative;margin:12px auto 0;max-width:460px}
+.pent{display:block;position:relative;width:46%;min-width:160px;margin:0 auto;padding:10px 12px 9px;background:#7c2c34;border-radius:12px 12px 0 0;box-shadow:inset 0 5px 0 #a8434a}
+.pent::before{content:"";position:absolute;left:-7px;right:-7px;top:-5px;height:9px;border-radius:5px;background:#4b1a29}
+.pent .win{width:100%;height:58px}.pent .win svg{width:36%;margin:0 -2%}
+.fl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px;padding:16px 12px 22px;border-radius:12px 12px 0 0;background:repeating-linear-gradient(0deg,#0000 0 10px,#00000017 10px 12px),repeating-linear-gradient(90deg,#0000 0 24px,#00000012 24px 26px),#b9473f;box-shadow:inset 0 7px 0 #d9665a,inset -14px 0 0 #00000018}
+.win{position:relative;display:flex;justify-content:center;align-items:flex-end;height:66px;padding:0;overflow:hidden;border-radius:9px 9px 3px 3px;border:3px solid #fff0cf;background:radial-gradient(circle at 50% 20%,#ffffff73,#fff0 65%),var(--c);box-shadow:0 5px 0 -1px #7c2c34;transition:transform .12s}
+.win:active{transform:scale(.94)}.win svg{width:122%;flex:none;margin:0 -11% -9%}
+.win::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#fffdf5cc 0 7px,#0000 8px calc(100% - 8px),#fffdf5cc calc(100% - 7px));clip-path:polygon(0 0,100% 0,100% 70%,96% 50%,90% 20%,86% 0,14% 0,10% 20%,4% 50%,0 70%)}
+.ping{position:absolute;z-index:3;display:flex;gap:3px;padding:7px 8px;background:#fffdf5;border-radius:12px 12px 12px 3px;pointer-events:none;opacity:0;animation:ping 6s infinite}
+.ping i{width:5px;height:5px;border-radius:50%;background:#2b0f36}
+@keyframes ping{0%{opacity:0;transform:translateY(7px) scale(.5)}5%,24%{opacity:1;transform:none}30%,100%{opacity:0;transform:translateY(-5px)}}
+.sheet{position:relative;padding:18px 14px 44px;background:var(--sheet);border-top:6px solid light-dark(#5c8a3c,#31502c)}
+.bar1{display:flex;gap:8px}.bar1 .seg{flex:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:18px;padding:4px}
+.seg button{border-radius:14px;font-weight:800}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--sheet);box-shadow:0 2px 6px #0004}
+#snd{width:52px;flex:none;border-radius:18px;background:var(--line);display:grid;place-items:center;padding:0}#snd[aria-pressed=false] .wv{display:none}#snd[aria-pressed=true] .x{display:none}
+#dare{width:100%;margin-bottom:12px;background:#d81e4a;font-size:17px;min-height:56px;line-height:1.2;border-radius:20px}#lens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);gap:6px;margin-top:8px}#lens button{padding:0;border-radius:14px;background:var(--line);font-weight:800;font-size:15px}#lens [aria-pressed=true]{background:#2f4bff;color:#fff}
+#clock.long{font-size:18px!important}#rule{margin:10px 4px 12px;color:var(--soft);font-size:15px}
+#inbox{display:grid;gap:8px}
+.row{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:24px;background:var(--paper);transition:transform .12s}
+.row:active{transform:scale(.98)}.row .wall{opacity:.28;left:45%;-webkit-mask-size:130px;mask-size:130px}
+.row>*{position:relative}.row>.wall{position:absolute}
+.pic{width:64px;flex:none;position:relative}.pic>svg{display:block;width:100%;filter:none}
+.pic u{position:absolute;right:1px;bottom:3px;width:16px;height:16px;border-radius:50%;background:#35c759;border:3px solid var(--paper)}
+.mid{flex:1}.mid b{display:block;font-size:18px;font-weight:800;line-height:1.2}.mid small{display:block;font-size:14px;line-height:1.3;color:light-dark(color-mix(in oklab,var(--c) 18%,#4b3550),color-mix(in oklab,var(--c) 30%,#d8c6dc))}
+.mid q{display:block;quotes:none;width:fit-content;max-width:100%;margin-top:5px;padding:4px 11px;border-radius:14px 14px 14px 4px;background:var(--them);font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row em{font-style:normal;flex:none;text-align:center;font-weight:800;font-size:22px;line-height:1}.row em small{display:block;font-size:13px;font-weight:700;margin-top:2px}
+.row em i{display:grid;place-items:center;font-style:normal;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:#d81e4a;color:#fff;font-size:15px}
+.all{background:var(--ink)!important;color:var(--sheet);padding-block:14px}.all .mid small{color:inherit;opacity:.8}
+.faces{display:flex;flex:none;width:104px}.faces svg{width:44px;flex:none;margin-right:-24px}
+.opts{margin-top:18px;padding:4px 14px 16px;border-radius:24px;background:var(--line)}
+.sw{display:flex;align-items:center;gap:12px;padding:12px 2px;cursor:pointer}.sw span{flex:1}.sw b{display:block}.sw small{font-size:14px;color:var(--soft)}
+.sw input{appearance:none;width:54px;height:32px;margin:0;border-radius:20px;background:var(--soft);position:relative;flex:none;cursor:pointer}
+.sw input::after{content:"";position:absolute;inset:4px auto 4px 4px;width:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked{background:#1f9d44}.sw input:checked::after{transform:translateX(22px)}
+#codebox{display:flex;gap:8px;align-items:end;padding:12px 2px 0;border-top:1px solid var(--line)}#codebox label{flex:1;font-weight:800}#codebox small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+#code{display:block;width:100%;height:46px;margin-top:8px;border:2px solid var(--line);border-radius:16px;background:var(--sheet);color:inherit;font:500 16px Nunito,system-ui,sans-serif;padding:0 12px}#codebox button{height:46px;padding:0 20px}#codeerr{margin:8px 2px 0;color:var(--hot);font-weight:700;font-size:15px}
+</style>
+<main id="home" class="wrap">
+ <div class="sky"><svg class="bgd" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle cx="338" cy="168" r="52" fill="#ffffff22"/><circle cx="338" cy="168" r="34" style="fill:light-dark(#fff6cf,#ffe3b0)"/><circle cx="328" cy="160" r="6" fill="#0000000f"/><circle cx="348" cy="178" r="8" fill="#0000000f"/>
+  <g style="fill:light-dark(#fff0,#fff)"><circle cx="30" cy="22" r="1.600"/><circle cx="92" cy="12" r="1.100"/><circle cx="210" cy="18" r="1.500"/><circle cx="262" cy="40" r="1.100"/><circle cx="384" cy="30" r="1.600"/><circle cx="372" cy="150" r="1.200"/><circle cx="18" cy="120" r="1.200"/></g>
+  <path d="M-10 176q14-22 36-14 14-18 36-4 24-4 26 18zM250 190q12-16 30-10 16-16 34 0 22-4 26 10z" fill="#ffffff3d"/>
+  <path d="M0 250h22v-34h34v20h22v-52h30v66h190v-58h26v22h24v-40h34v46h18v180H0z" style="fill:light-dark(#e8654f,#5b1f4c)"/>
+  <path d="M12 262h6v8h-6zM30 226h6v8h-6zM44 244h6v8h-6zM84 196h6v8h-6zM96 216h6v8h-6zM306 204h6v8h-6zM352 186h6v8h-6zM366 206h6v8h-6zM384 232h6v8h-6z" style="fill:light-dark(#ffe28a,#ffc968)"/>
+  <path d="M0 372q40-24 90-10t110-4 120 2 80-6v50H0z" style="fill:light-dark(#5c8a3c,#31502c)"/></svg>
+  <h1>Left on read</h1><p>Type the reply with your thumbs before they lose patience.</p><div class="bld" id="bld"></div></div>
+ <div class="sheet">
+  <button id="dare" class="pill" hidden></button>
+  <div class="bar1"><div class="seg" role="group" aria-label="Game mode"><button id="mRush">Timed</button><button id="mLive">Survival</button></div><button id="snd" aria-label="Sounds"><svg width="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="wv" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
+  <div id="lens" role="group" aria-label="How long"><button data-s="30">30 sec</button><button data-s="60">1 min</button><button data-s="120">2 min</button><button data-s="300">5 min</button><button data-s="0">No limit</button></div>
+  <p id="rule"></p>
+  <div id="inbox"></div>
+  <div class="opts"><label class="sw" for="auto"><span><b>Allow autocorrect</b><small>Also ignores capitals. Scores are kept separately.</small></span><input type="checkbox" id="auto" role="switch"></label>
+  <form id="codebox"><label for="code">Got challenged?<small>Paste the message or the code. You get the same texts in the same order.</small><input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="kc-rm-4f2k-58"></label><button class="pill">Play</button></form><p id="codeerr" role="status" hidden></p></div>
+ </div>
+</main>
+
+<style>
+#play{touch-action:none;position:fixed;left:0;right:0;top:var(--top,0);height:var(--h,100%);display:flex;flex-direction:column;background:var(--paper);overflow:hidden;margin:auto}
+html.playing,html.playing body{overflow:hidden;overscroll-behavior:none}html.playing body{background:var(--under)}
+#play header{position:relative;z-index:2;display:flex;align-items:center;gap:10px;background:var(--bar2);padding:6px 12px 6px 2px;box-shadow:0 1px 0 #0002,0 6px 14px #0002}
+#pface{position:relative;flex:none}#pface svg{width:54px;display:block}#pface::after{content:"";position:absolute;right:0;bottom:2px;width:15px;height:15px;border-radius:50%;background:#35c759;border:3px solid var(--bar2)}
+#play.low #pface::after{background:#ff4b5f}
+#pname{font-size:20px}#pstat{font-size:14px;font-weight:700;display:block;line-height:1.2}#play header div{flex:1}
+#clock{--p:1;flex:none;width:54px;height:54px;display:grid;place-items:center;border-radius:50%;font-size:23px;padding-top:3px;font-variant-numeric:tabular-nums;background:radial-gradient(closest-side,var(--bar2) 79%,#0000 81%),conic-gradient(var(--me) calc(var(--p)*1turn),#00000024 0)}
+:root #play.low #clock{--me:#ff4b5f;animation:beat .5s infinite alternate}@keyframes beat{to{transform:scale(1.09)}}
+#quit{width:44px;font-size:30px;line-height:1;flex:none;padding:0}
+#thread{flex:1;position:relative;overflow:hidden}#list{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:6px;padding:10px 14px}
+.b{position:relative;max-width:82%;padding:7px 13px;border-radius:20px;line-height:1.3;flex:none;animation:in .18s cubic-bezier(.3,1.5,.6,1);overflow-wrap:anywhere;box-shadow:0 1px 2px #0003}
+.b::before{content:"";position:absolute;bottom:0;width:13px;height:15px;background:inherit}
+.g{display:flex;flex-direction:column;gap:3px;flex:none}.g.side{flex-flow:row wrap}.tight #list{gap:4px;padding-block:6px}.tight .b{padding-block:4px}
+.from{display:flex;align-items:flex-end;gap:9px;align-self:flex-start;max-width:94%}.from>svg{width:32px;flex:none}.from .b{max-width:none;flex:0 1 auto}.from b{font-weight:800}
+.b.in{align-self:flex-start;background:var(--them);border-bottom-left-radius:6px}.b.in::before{left:-6px;clip-path:path("M13 0v15H0c5-2 7-7 7-15z")}
+.b.me{align-self:flex-end;background:var(--me);color:#fff;border-bottom-right-radius:6px}.b.me::before{right:-6px;clip-path:path("M0 0v15h13c-5-2-7-7-7-15z")}
+.b s{position:absolute;left:-15px;top:-11px;text-decoration:none;font-size:15px;line-height:1;padding:5px 6px;border-radius:14px;background:var(--them);box-shadow:0 1px 3px #0005;animation:pop .3s cubic-bezier(.3,1.9,.5,1) .25s backwards}@keyframes pop{from{transform:scale(0)}}
+.gone{display:none!important}.hid{visibility:hidden}.b.wait{background:none!important;color:transparent;box-shadow:none}.b.wait b{color:transparent!important}
+.b.wait::after{content:"";position:absolute;left:0;bottom:0;width:58px;height:100%;max-height:36px;border-radius:19px 19px 19px 6px;background:radial-gradient(circle,var(--ink) 3.500px,#0000 4px) 0 50%/19px 100% repeat-x,var(--them);animation:dot .5s infinite alternate}@keyframes dot{from{opacity:.55}}
+.note{align-self:flex-end;font-size:13px;font-weight:800;line-height:1.1;flex:none;padding:3px 9px;border-radius:9px;background:var(--them)}.note.bad{color:var(--hot)}
+@keyframes in{from{transform:translateY(12px) scale(.9)}}
+.dock{position:relative;z-index:1;flex:none;background:var(--bar2);padding-top:9px;box-shadow:0 -1px 0 #0002,0 -6px 14px #0002}
+#goal{margin:0 12px 8px;padding:9px 15px;border-radius:18px;background:var(--c);color:#1b0d24;font-size:20px;line-height:1.3;font-weight:800;overflow-wrap:break-word;box-shadow:inset 0 -3px 0 #0000001f,inset 0 2px 0 #ffffff59}
+#goal .ok{color:#1b0d2480}#goal .no{background:#c4163e;color:#fff;border-radius:4px}#goal .at{box-shadow:0 3px 0 #1b0d24}
+#comp{display:flex;gap:8px;padding:0 12px 10px}
+#inp{flex:1;font:500 17px Nunito,system-ui,sans-serif;height:46px;border-radius:23px;border:2px solid #0002;background:var(--them);color:var(--ink);padding:0 16px;outline:0}#inp::placeholder{color:var(--soft);opacity:1}
+#inp:focus{border-color:var(--me)}#inp.err{border-color:var(--hot)}
+#emo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:0 12px 10px}
+#emo button{font-size:26px;line-height:1;padding:0;height:44px;border-radius:14px;background:var(--them);box-shadow:0 2px 0 #0003}#emo button:active{transform:translateY(2px);box-shadow:none}
+#send{width:46px;height:46px;border-radius:50%;background:light-dark(#8c7a92,#6a5672);flex:none;padding:0;display:grid;place-items:center}#send.go{background:var(--me);animation:pop .22s cubic-bezier(.3,1.9,.5,1)}
+.shake{animation:sh .25s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.cf{position:absolute;z-index:5;left:50%;bottom:130px;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:cf .9s cubic-bezier(.1,.7,.5,1) forwards}@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+#combo{position:absolute;z-index:4;left:0;right:0;top:82px;text-align:center;font-size:34px;color:#fff;pointer-events:none;-webkit-text-stroke:7px #1b0d24;paint-order:stroke fill}#combo.on{animation:combo .9s both}@keyframes combo{0%{transform:scale(.3) rotate(-8deg);opacity:0}25%{transform:scale(1.15) rotate(-3deg);opacity:1}70%{transform:rotate(-3deg);opacity:1}100%{opacity:0;transform:translateY(-16px) rotate(-3deg)}}
+/* very short screens */.mini header{padding-block:3px!important}.mini #pface svg{width:44px}.mini #clock{width:44px!important;height:44px!important;font-size:19px!important}.mini #list{padding-block:6px;gap:4px}.mini .b{padding-block:3px}.mini .from>svg{width:27px}
+#pause{position:absolute;z-index:6;inset:0;background:var(--bar2);display:grid;place-content:center;justify-items:center;gap:10px;width:100%;font-weight:700}#pause .big{font-size:36px}
+</style>
+<section id="play" class="wrap th" hidden aria-label="Game">
+ <header><button id="quit" aria-label="Quit to inbox">‹</button><span id="pface"></span><div><h2 id="pname"></h2><span id="pstat"></span></div><span id="clock" class="big"></span></header>
+ <div id="thread"><div class="wall"></div><div id="list"></div></div><div id="combo" class="big" aria-hidden="true"></div>
+ <div class="dock"><div id="goal"></div>
+ <form id="comp"><input id="inp" type="text" aria-label="Type the reply" autocomplete="off" enterkeyhint="send" placeholder="Start typing to begin"><button id="send" aria-label="Send"><svg width="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></form>
+ <div id="emo" role="group" aria-label="Emoji" hidden></div></div>
+ <button id="pause" hidden><span class="big">Paused</span><span>Tap to bring the keyboard back</span></button>
+</section>
+
+<style>
+#end{position:relative;min-height:100%;padding:22px 16px 44px;background:linear-gradient(var(--bar2),var(--paper) 60%);text-align:center}#end>*{position:relative}#end>.wall{position:absolute}
+#eday{margin:0;font-weight:800;font-size:17px}
+#ewpm{font-size:clamp(112px,38vw,168px);letter-spacing:-.04em;line-height:.84;margin-top:8px}
+#end .unit{margin:0;font-weight:800;font-size:18px}
+.card{background:var(--them);border-radius:26px;box-shadow:0 2px 0 #0000001f,0 10px 24px #0002}
+.noti{display:flex;align-items:center;gap:12px;text-align:left;margin:18px 0 10px;padding:12px 14px}.noti svg{width:66px;flex:none}.noti b{display:block;font-size:15px}.noti span{font-size:19px;font-weight:700;line-height:1.25}
+.res{padding:16px 14px}#ehead{font-size:30px}#esub{font-size:15px;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.stats .big{font-size:32px;display:block}.stats small{font-size:14px;color:var(--soft)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.acts .pill{background:var(--me);min-height:54px}.acts .alt{background:var(--ink);color:var(--sheet)}
+#copy{width:100%;margin-top:10px;min-height:54px;font-weight:800;border-radius:99px;background:var(--c);color:#1b0d24;box-shadow:inset 0 -3px 0 #0000001f}#cmsg{margin:8px 0 0;font-size:15px;font-weight:700;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+#end h3{margin:22px 0 8px;font-size:18px;text-align:left}
+.keys{display:flex;gap:8px;flex-wrap:wrap}.keys b{background:var(--them);border-radius:10px;min-width:50px;padding:9px 12px;font-size:22px;line-height:1.2;box-shadow:0 3px 0 #0003}.keys small{display:block;font-size:13px;font-weight:700;color:var(--soft)}
+#oops .b{display:table;margin:0 6px 7px auto;text-align:left}
+</style>
+<section id="end" class="wrap th" hidden>
+ <div class="wall"></div>
+ <p id="eday"></p><div id="ewpm" class="big"></div><p class="unit">words per minute</p>
+ <div class="noti card"><span id="eface" style="display:contents"></span><div><b id="ewho"></b><span id="esay"></span></div></div>
+ <div class="res card"><h2 id="ehead"></h2><div id="esub"></div><div class="stats" id="stats"></div></div>
+ <div class="acts"><button class="pill" id="again">Play again</button><button class="pill alt" id="back">Inbox</button></div>
+ <button id="copy">Challenge a friend</button><p id="cmsg" role="status"></p>
+ <div id="trouble"></div><div id="oops"></div>
+</section>
+
+<script>{
+const $=i=>document.getElementById(i), esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Each contact drills one texting skill. Add a pair: [what they say, what you type].
+const C=[
+{id:'kc',n:'KC',s:'Slang and zero grammar',bg:'#5cc8f5',skin:'#f5c3a2',hair:'#d9ab5c',top:'#d6337c',h:5,typo:["what u just say?", "ur thumbs ok?", "bro what", "i knew what u meant tho", "spell it slower", "lmao what"],t:[ // | splits a double text
+["bro im dumb af my volume was all the way down", "u good i gotchu"],["u ruined it bro", "my bad let me fix it rq"],["im hungry as hell|u hungry?", "always whatcha want?"],["ITS SO GOOD U GOTTA TRY IT", "save me sum pls"],["u know what i wanna go to the beach", "im down lets go this weekend"],["actually no i wanna stay home", "bet im coming over then"],["dont tell her|dont", "i gotchu i wont say nun"],["im gonna be there in like 5|okay?", "take ur time no rush"],["my car being dumb again", "i can come getcha if u want?"],["this song so good yk", "send it to me rn"],["i cut my own hair|it looks bad dont it?", "nah it looks kinda good lwk"],["u gotta see this", "im looking wheres the link?"],["wheres my food brochacho?|hm?", "its in the microwave"],["i just woke up", "good morning pookie"],["whatcha doing later?", "nun u wanna hang out?"],["i forgot my wallet|can u get me this time?", "i gotchu dont even worry fr"],["u still coming tonight?|right?", "im already outside bro"],["i love this dog so much u dont even know", "he loves u too i can tell"],["u actually the best i mean it", "stop u gonna make me cry fr"],["i gotta tell u something|okay?", "im all ears u good?"]]},
+{id:'benji',n:'Benji',s:'You’re his Facebook mom',bg:'#8edb70',skin:'#f3c19c',hair:'#8a4b22',top:'#e8452c',h:6,typo:["mom u spelled it rong", "hahaha mommy", "even i can spel that", "mom wat"],t:[ // you are his mom, and she is very Facebook
+["mom|mom|mom|mommy", "Yes my sweet boy?? 😘"],["wat r u doing", "Mommy is having her coffee... ☕"],["im bord", "Go play outside sweet pea!!"],["🦖🦖🦖🦖🦖🦖", "WOW so many dinosaurs!!! 🦖"],["asdfghjkkkllll", "LOL silly goose!!! 😂"],["can we get a dog|pls|pls|pls", "We have a dog honey... LOL 🐶"],["can we hav pizza|yes or no", "Yes but eat your veggies too!!"],["gess wat", "What is it honey bun??"],["poop|💩💩💩", "Benjamin!!! No potty words!! 😂"],["r u ther|hello|hello|helloooo", "Sorry baby I was doing laundry..."],["wen r u coming home", "Mommy is on her way!!! 💕"],["i can cownt to 100|1 2 3 4 5 6 7", "So smart!!! Growing up too fast 😭"],["I AM A SHARK", "Oh no!!! Don't eat Mommy!!"],["i fell down but i didint cry", "My brave boy!!! So proud 💕"],["i spild the joos", "It's okay... get a towel sweetie!!"],["wy", "Because Mommy said so mister..."],["i love u|and the dog|and chips", "Love you to the moon and back!! 🌙"],["my tooth is wigly", "The tooth fairy is coming!!! 🦷"],["i eated a cooky", "Just ONE cookie mister!!! 🍪"],["im not tired|im not|im not", "Bedtime in five minutes baby!! 😘"]]},
+{id:'ace',n:'Ace',s:'Ganglish',bg:'#ffb3c7',skin:'#b97a4e',hair:'#33304a',top:'#4a4668',h:7,typo:["gang wat", "type wit ya eyes open twin", "who taught u to spell gang", "run dat back"],t:[
+["wya gang", "omw twin gimme 5"],["wyd rn", "chillin wbu"],["u good?|u was quiet earlier", "im str8 gang preciate u"],["on gang i just had da best wings", "say less where at"],["we outside tonight or wat", "u alr kno im there"],["dis beat go crazy|listen", "nah dis one hard af"],["been in da studio all day", "drop dat already gang"],["lemme hold 5 dollars", "i gotchu dont trip"],["pineapple on pizza kinda fire", "gang u buggin fr"],["my mama made spaghetti|pull up", "say no mo im otw"],["who dis", "stop playin its me gang"],["yk u my dawg rite?", "4L twin no cap"],["my fone on 1 percent", "charge it n hmu"],["I GOT DA JOB", "LETS GOOO proud of u gang"],["ion even kno wat day it is", "its friday lil bro"],["he said he better den me at hoops", "he trippin u got dis"],["finna go to sleep", "aight gn gang"],["gang u trippin", "nah u buggin twin"],["u seen my other shoe?", "its under da couch twin"],["gm gang|dont let nobody steal ur joy", "facts u too twin"]]},
+{id:'randy',n:'Uncle Randy',s:'You’re his tech support',bg:'#c9e265',skin:'#eda585',hair:'#a8703c',top:'#c8322b',h:8,typo:["AND THEY SAY I CANT TEXT", "SPEAK ENGLISH BUD", "IS THAT A CODE", "YOUR PHONE BROKE TOO HUH"],t:[
+["IS THIS THING ON|HELLO", "yes sir its on and its loud"],["HOW DO I TURN OFF THE BIG LETTERS", "hit the little up arrow"],["bait shop near me open now", "this aint google uncle randy"],["hey bud comma its me period", "you dont gotta say comma"],["SIRI CALL EARL", "im not siri its me"],["LOOK AT THIS FISH|(photo of his thumb)", "thats a real nice thumb"],["ggggggghhhhjjjjjj", "i think you sat on your phone"],["WHO IS THIS", "you texted me uncle randy"],["PHONE SAYS STORAGE FULL|SO I CLEANED OUT THE SHED", "not that kinda storage"],["HOW DO I HANG UP A TEXT", "you just quit typin"],["SINCERELY, RANDY", "you dont gotta sign it"],["LOST MY PHONE|CALL IT WOULD YA", "what are you textin me on"],["WIFI IS OUT|I ALREADY HIT IT", "unplug it and plug it back in"],["IT SAYS LOW BATTERY|I GOT SOME DOUBLE A", "lord have mercy use the cord"],["BIG OL DEER IN THE YARD|(4 minute video of his boot)", "good lookin boot though"],["DROPPED IT IN THE POND|STILL WORKS", "stick it in some rice"],["A PRINCE EMAILED ME", "do not send that man money"],["THE MAP LADY IS MAD AT ME", "turn around at the dollar store"],["HAPPY BIRTHDAY", "its not my birthday but thanks"],["GOODNIGHT|HOW DO I TURN YOU OFF", "love you just set it down"]]},
+{id:'bros',n:'moose cant spell 💀',s:'Unhinged gaming group chat',bg:'#7b6cf6',who:{ // texts start with T, M or P for who sent them
+T:{n:'Tank',bg:'#ff8f7a',skin:'#d99a6c',hair:'#2a1a14',top:'#2b2b38',h:9,set:'#e63950',ink:'light-dark(#a81f2d,#ffa39b)'},
+M:{n:'Moose',bg:'#ffd166',skin:'#f4c8a4',hair:'#b5532a',top:'#2f6db5',h:10,set:'#1f9e8f',ink:'light-dark(#7d4300,#ffc978)'},
+P:{n:'Pickle',bg:'#b9a7ff',skin:'#f0bd94',hair:'#3f9a3a',top:'#1d1824',h:3,set:'#f2b705',ink:'light-dark(#1b6428,#93e59c)'}},typo:["T: bro what", "P: lmaooo", "T: now theres two mooses", "P: screenshotted", "M: lol u cnat spel|T: moose dont talk"],t:[
+["T: yo get on|T: get on|M: bor its 3 ma", "been on lol"],["P: bro i just got smoked by a 9 yr old|T: skill issue", "nah he was cookin u"],["M: HWO TOK MY LOTO|P: finders keepers bitch", "check pickles bag lol"],["T: my mom unplugged the wifi|T: MID MATCH", "tell her its ranked"],["P: aint showered since tuesday|M: i cna smel it form heer", "bro go wash ur ass"],["M: im no a 14 gaem loosing steak|T: just uninstall atp", "bro said losing steak"],["P: controller in the wall|P: again", "thats like 3 this month"],["T: why pickle breathin like that|P: im eatin", "mute ur damn mic"],["M: my gril sed its her ro teh game|T: whats her gamertag", "damn gonna miss her"],["M: hlep im suck in a wal|P: hes what", "i think hes in a wall"],["T: yo i clutched and nobody saw|M: dindt hapen", "clip it or u lyin"],["M: brb kithcen si on frie|T: we in a match tho", "just bring the laptop"],["P: callin in sick tmrw|P: for the update", "same lol"],["T: i only missed cause of lag|M: he wsa stnading stil", "bro was afk and u missed"],["M: i fel alseep in teh loby|P: we heard u snorin", "still dropped 20 tho"],["P: i spent rent on skins|T: lemme see", "ok thats kinda tuff"],["M: waht tiem we playign|T: bro what", "somebody translate lol"],["M: pikcle aet a piza rol of teh flor|P: 5 second rule", "that been there since march"],["T: i hate this game|T: run it back", "say less"],["P: yo that bush moved|T: shoot it", "THAT WAS ME"],["M: soryr my tumbs are big|M: thubms|M: thmubs", "its ok moose we know"],["M: gg|T: yo he spelled it right", "proud of u big dawg"]]},
+{id:'spam',n:'Probably Spam',s:'Waste a scammer’s time',bg:'#8fe0d0',skin:'#a9a3bd',hair:'#2c2838',top:'#55506b',h:11,typo:["Error: victim cannot spell", "Are you also a scammer?", "Please hold for translator", "I am reporting YOU"],t:[
+["Hello dear|Is this Jessica?", "yes this is jessica"],["Your package is on hold|Pay $1.99 now", "nah u can keep it"],["CONGRATULATION!!! You won a cruise", "i get seasick just send cash"],["Your car warranty is expired", "i ride a horse"],["Your account is LOCKED|Reply with password", "my password is nice try"],["This is the tax police|You will be arrest", "ok pick me up at 5"],["Hello this is your boss|I need gift cards", "i dont have a job"],["Work from home $900 a day", "then why u texting me"],["I am a prince with much gold", "u already got my uncle randy"],["Hot singles are near you", "tell em im at the gas station"],["Your computer has 47 virus", "name all of them"],["Sorry wrong number|But you seem nice", "aww u wanna be friends?"],["Do you invest in crypto?", "i invest in hot chips"],["FINAL NOTICE: unpaid toll", "i told u i ride a horse"],["Please send the 6 digit code", "the code is leave me alone"],["FREE PHONE|Click the link", "im on a phone rn genius"],["Grandma its me|I am in jail", "good stay there"],["Reply STOP to end", "no keep going im bored"],["Why do you waste my time", "u texted me first"],["This was my first day", "its ok u did great"]]},
+{id:'jules',n:'Jules',s:'Your most dramatic friend',bg:'#ff8fab',skin:'#f2b98a',hair:'#5a2a1e',h:0,typo:["are you texting with your elbows", "im framing that typo", "use your words babe"],t:[
+["i have news and its BAD", "oh no, who died"],["nobody died i got bangs", "thats worse honestly"],["hes typing|he stopped", "throw your phone in a lake"],["i said you too to the waiter", "move to a new city"],["should i text him", "absolutely not"],["i texted him", "i cant take you anywhere"],["im outside", "you said that from the shower"],["five minutes away", "so twenty, got it"],["i cried at a car commercial", "was it the dog one"],["rate my outfit", "a ten, but change the shoes"],["i have 4 dollars", "iced coffee it is"],["he has a girlfriend|its not me", "jules, block him"],["i think my boss is flirting", "he said good morning"],["delete my number forever", "see you at brunch"],["can i wear your jacket|im wearing your jacket", "you live in my closet"],["i can only tell you in person", "tell me now or perish"]]},
+{id:'mum',n:'Grandma',s:'Guilt trips, with perfect commas',bg:'#7ed9c4',skin:'#e7a977',hair:'#b9b2c4',h:1,typo:["Did you hit your head, dear?", "I think your phone is broken, sweetheart.", "In my day we could spell."],t:[
+["Are you still alive?", "Yes Grandma, I called yesterday."],["I made you a sandwich.", "Grandma, I live three states away."],["Your cousin is a doctor now.", "That's great, I'm very tired."],["You looked thin in that photo.", "I promise, I'm eating plenty."],["I knitted you a sweater.", "Thank you, I love all nine."],["Are you seeing anyone nice?", "Only my dentist, Grandma."],["Carol has a handsome grandson.", "Please don't give Carol my number."],["I won't be around forever.", "You've said that for ten years."],["Did you get my voicemail?", "All eleven of them, yes."],["It's chilly, wear a hat.", "It's August, but okay."],["I saved you some coupons.", "Perfect, I needed more soup."],["I beat Walter at bingo.", "Good, he had it coming."],["Who is that in your picture?", "That's me, Grandma."],["I mailed you five dollars.", "Thank you, I'll spend it wisely."],["I fed the stray cat.", "Grandma, that's a raccoon."],["The neighbor looked at me funny.", "Don't start, be nice."]]},
+{id:'dana',n:'Dana from work',s:'Corporate speak only',bg:'#9db4ff',skin:'#8d5535',hair:'#23102e',h:2,typo:["Let's align on spelling.", "Please see the attached dictionary.", "I'll flag that typo with HR."],t:[
+["Per my last email...", "Apologies, I never open those."],["Let's circle back.", "Happy to circle forever, Dana."],["Quick call Friday at 5?", "Unfortunately, I will be ill."],["Can you own this?", "I can rent it until Tuesday."],["We're a family here.", "Then I would like my allowance."],["Thoughts?", "None that HR would approve."],["Who ate my yogurt?", "I suspect Greg from Finance."],["Please turn your camera on.", "It is on a wellness break."],["Just bumping this!", "I felt the bump, Dana."],["We must do more with less.", "I can offer less with less."],["Is this a good time?", "It was, until just now."],["You were on mute.", "That was for your safety."],["Great energy today, team!", "Thank you, it was coffee."],["You hit Reply All.", "Then I live in Canada now."],["Can we take this offline?", "Dana, we are in the elevator."],["Mandatory fun on Thursday!", "I look forward to surviving it."]]},
+{id:'theo',n:'Theo',s:'Charges you for everything',bg:'#ffa552',skin:'#f6cfa6',hair:'#c2410c',h:3,typo:["typo fee: $0.50", "that's a 2/10 for spelling", "adding that to your tab"],t:[
+["you owe me $4.25", "for what?? i had 1 fry"],["plus 18% tip", "you're not a waiter, theo"],["i timed your shower", "11:42 is not that long!"],["split it 50/50?", "you had 3 steaks & a cake"],["gas money: $0.37", "we drove 2 blocks!"],["i made a spreadsheet", "delete rows 1-400"],["you breathed my air", "put it on my tab: $0.02"],["it was only $9.99", "just say $10 like a human"],["meet at 6:58", "why not 7:00, you psycho"],["i can bench 225", "with 2 spotters & a crane"],["i found a coupon", "is it 5% off a $3 soup?"],["wifi is $5 a day now", "i'll use the neighbor's (free)"],["interest starts friday", "theo, it's a $6 burrito"],["you used 3 napkins", "i'll return 2 (unused)"],["rate my driving", "4/10, you hit 2 cones"],["my wish list is 14 pages", "you're getting a $5 card"]]},
+{id:'priya',n:'Priya',s:'Hot gossip, with emoji',bg:'#d59bff',skin:'#a9683f',hair:'#3a1420',h:4,typo:["the typo took me out 💀", "screenshotting that", "girl what 😭"],t:[
+["he liked my pic from 2019", "hes down bad 💀"],["i saw them at the mall", "holding hands?? 👀"],["shes dating her ex's brother", "thats a tv show 🍿"],["i wasnt even snooping", "you had binoculars 🔎"],["they broke up", "again?? 💔"],["they got back together", "somebody stop them 😭"],["i have screenshots", "send them all 🔥"],["dont tell anyone", "my lips are sealed 🤐"],["i told everyone", "priya 💀"],["she wore white to the wedding", "straight to jail 🚨"],["guess whos pregnant", "if its the dog im crying 🐶"],["he proposed at a gas station", "so romantic ⛽"],["my aunt is fighting online", "is she winning 🥊"],["im done with drama", "see you in an hour ⏰"],["the new neighbor is cute", "go borrow sugar 😏"],["karma finally got him", "as it should 💅"]]}];
+const ICON={'bolt': 'M13 2L5 14h6l-1 8 8-12h-6z',
+'note': 'M9 18V5l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 15a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+'star': 'M12 3l2.700 5.800 6.300.8-4.600 4.300 1.200 6.300L12 17l-5.600 3.200 1.200-6.300L3 9.600l6.300-.8z',
+'squig': 'M2 14l4-7 4 10 4-10 4 10 4-7',
+'dino': 'M3 18c2 0 4-1 5-4 1-4 3-6 7-6V5c0-1 1-2 2-2h4v5h-4c1 3 0 6-2 8v4h-2v-3h-3v3H8v-3c-1 1-3 1-5 1z',
+'rocket': 'M12 2c4 3 5 8 4 13H8C7 10 8 5 12 2zM8 12l-3 5h3M16 12l3 5h-3M10 18l2 4 2-4M12 8v.1',
+'sun': 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5',
+'crown': 'M3 18h18l1-11-6 5-4-8-4 8-6-5z',
+'box': 'M6 2h12v20H6zM12 11a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 6v.1',
+'fish': 'M2 12c4-6 11-6 15 0-4 6-11 6-15 0zM17 12l5-4v8zM6.500 11v.1',
+'tree': 'M12 2l5 7h-3l5 7H5l5-7H7zM12 16v6',
+'boot': 'M7 3h7v10l6 3v4H7zM7 17h13',
+'pad': 'M7 7h10c3 0 5 10 3 11-2 1-4-3-5-3H9c-1 0-3 4-5 3C2 17 4 7 7 7zM8 10v3M6.500 11.500h3M15 10.500v.1M17 12.500v.1',
+'aim': 'M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM12 1v6M12 17v6M1 12h6M17 12h6',
+'pizza': 'M3 6c6-3 12-3 18 0L12 22zM5 9.500c5-2 9-2 14 0M10 13v.1M13 16v.1',
+'cash': 'M2 6h20v12H2zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM5 9v.1M19 15v.1',
+'mail': 'M2 5h20v14H2zM2 6l10 8 10-8',
+'lock': 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2',
+'heart': 'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-3 7-10 13z',
+'cup': 'M6 8h12l-1.500 14h-9zM5 5h14v3H5zM13 5l2-4',
+'flower': 'M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 9c-5-8 5-8 0 0M15 12c8-5 8 5 0 0M12 15c5 8-5 8 0 0M9 12c-8 5-8-5 0 0',
+'yarn': 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM6 7c5 0 9 4 10 11M10 4.500c5 2 8 6 8.500 11M18 17c3 1 4 3 3 5',
+'tea': 'M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 11h2a2 2 0 0 1 0 5h-2M8 6c0-2 2-2 2-4M12 6c0-2 2-2 2-4',
+'chart': 'M3 3v18h18M7 17v-5M12 17V8M17 17V5',
+'clip': 'M5 4h14v18H5zM9 2h6v4H9zM8 11h8M8 15h6',
+'bill': 'M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2zM8 7h8M8 11h8M8 15h4',
+'coin': 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM15 9c-1-2-6-2-6 0s6 3 6 5-5 2-6 0M12 6v12',
+'eye': 'M2 12c5-7 15-7 20 0-5 7-15 7-20 0zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
+'talk': 'M3 4h18v12H10l-5 5v-5H3z',
+'spark': 'M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z'};
+// look of each chat: your bubble colour, wallpaper doodles, how they react to a clean text, what they say about your score (slow, ok, fast)
+const LOOK={"kc": ["#c22a6e", "squig note bolt star", "🔥", ["u type like my grandma", "ok not bad lwk", "ok thats kinda tuff fr"]],
+"benji": ["#c93a25", "dino rocket sun star", "🦖", ["mom u r slow", "good job mommy", "MOM UR SO FAST"]],
+"ace": ["#5a4fa8", "crown box note bolt", "💯", ["gang wake up", "u aight twin", "u cooked dat gang"]],
+"randy": ["#2f6b3c", "fish tree boot fish", "👍", ["SLOWER THAN MY TRUCK", "NOT BAD BUD", "WHAT KINDA PHONE IS THAT"]],
+"bros": ["#4b3bd1", "pad aim pizza pad", "💀", ["skill issue", "mid but ok", "bro is him"]],
+"spam": ["#b8243c", "cash mail lock coin", "😡", ["You are perfect victim", "Hmm. Average victim.", "Please stop replying"]],
+"jules": ["#b52c55", "heart cup talk spark", "😭", ["i aged waiting for you", "acceptable, barely", "marry me"]],
+"mum": ["#1b7561", "yarn flower tea flower", "🥰", ["I nearly fell asleep, dear.", "Lovely effort, sweetheart.", "My goodness, slow down!"]],
+"dana": ["#2f4bbf", "chart clip tea mail", "👏", ["Let's set some goals.", "Meets expectations.", "Promoting you immediately."]],
+"theo": ["#a84407", "bill coin cash chart", "💸", ["that's a $5 slow fee", "7/10, no refunds", "fine, drinks are on me (1)"]],
+"priya": ["#7a2fb0", "eye talk heart spark", "👀", ["girl i fell asleep 😴", "cute cute", "you ATE 🔥"]]};
+for(const c of C)[c.me,c.art,c.react,c.says]=LOOK[c.id];
+function wall(c){
+ if(c.wall)return c.wall;const k=(c.art||'talk heart star note').split(' '),P=[[8,10,-14],[66,2,10],[128,14,-6],[34,62,12],[98,58,-12],[152,76,14],[4,116,8],[64,122,-10],[124,118,6],[34,160,-8],[96,160,16],[156,158,-14]];
+ const d=P.map(([x,y,a],i)=>`<path transform="translate(${x} ${y}) rotate(${a} 13 13) scale(${i%3?1.05:1.3})" d="${ICON[k[(i+(i/4|0))%k.length]]}"/>`).join('')+[[50,40],[112,38],[20,98],[88,104],[148,54],[56,150],[118,150],[180,112]].map(([x,y])=>`<path d="M${x} ${y}v.1" stroke-width="4"/>`).join('');
+ return c.wall=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 190" width="190" height="190" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`)}")`;
+}
+const dress=(e,c)=>{for(const[k,v]of[['--c',c.bg],['--me',c.me],['--w',wall(c)]])e.style.setProperty(k,v)};
+const skin=c=>`--c:${c.bg};--me:${c.me}`;
+const ALL={id:'all',n:'Everyone',s:'A bit of it all, switching as you go'};
+
+function face(c,m='ok'){ // m: ok | wait | mad | odd
+ if(c.who){const at=[[2,30,54],[44,30,54],[21,2,56]];return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="${c.bg}"/>${Object.values(c.who).map((p,i)=>face(p,m).replace('<svg ',`<svg x="${at[i][0]}" y="${at[i][1]}" width="${at[i][2]}" height="${at[i][2]}" `)).join('')}</svg>`}
+ const back=['<path d="M18 62C12 22 34 8 52 9c24 0 36 18 31 53l3 24H13z"/>','<circle cx="26" cy="34" r="15"/><circle cx="74" cy="34" r="15"/><circle cx="50" cy="22" r="18"/><circle cx="21" cy="54" r="11"/><circle cx="79" cy="54" r="11"/>','<circle cx="50" cy="13" r="12"/><path d="M22 52C20 24 34 16 50 16s30 8 28 36z"/>','','<path d="M20 50C16 20 32 9 50 9s34 11 30 41l8 46H64V60H36v36H12z"/>','<path d="M27 32c-9 6-13 15-10 22-4 5-3 10 0 13-1 5 4 9 9 7 4-1 5-5 5-9h38c0 4 1 8 5 9 5 2 10-2 9-7 3-3 4-8 0-13 3-7-1-16-10-22z"/>','<path d="M21 58C14 26 30 12 50 12s36 14 29 46z"/><path d="M44 15c-3-7 2-11 8-9-3 2-2 5 1 8zM54 14c1-6 7-8 11-5-4 1-4 4-4 8z"/>','<path d="M27 82C9 62 13 14 50 8c37 6 41 54 23 74z"/>','<path d="M24 34c-5 8-6 20-3 30h58c3-10 2-22-3-30z"/>','','<circle cx="27" cy="36" r="11"/><circle cx="73" cy="36" r="11"/><circle cx="36" cy="23" r="12"/><circle cx="64" cy="23" r="12"/><circle cx="50" cy="18" r="12"/>','<path d="M14 84L22 56l14 16h28l14-16 8 28z"/>'][c.h];
+ const front=['<path d="M25 46C28 24 44 20 56 22c12 2 18 12 19 24-10-2-19-8-24-15-5 8-14 14-26 15z"/>','<path d="M26 42c4-14 14-17 24-17s20 3 24 17c-14-8-34-8-48 0z"/>','<path d="M26 44c2-14 12-20 24-20s22 6 24 20C64 34 38 34 26 44z"/>','<path d="M23 45l-3-17 10 3 3-14 11 8 8-13 8 12 12-6v13l9 1-5 14c-13-9-38-10-53-1z"/>','<path d="M26 48c0-16 10-24 24-24s24 8 24 24C66 44 54 36 50 26 46 36 34 44 26 48z"/>','<path d="M22 39C20 14 34 7 50 7s30 7 28 32z" fill="#1d1824"/><path d="M62 9c10 4 17 12 16 30h-8c1-14-2-23-8-30z" fill="#0005"/><path d="M36 21q3-7 6-1t6-1 6 1 5-2 5 1" fill="none" stroke="#fffdf5" stroke-width="2.6" stroke-linecap="round"/><path d="M12 43c2-11 19-15 38-15 17 0 30 4 32 11-12-4-25-5-35-4-13 1-23 4-31 10-3 2-5 1-4-2z" fill="#342c40"/>','<path d="M23 46C22 26 34 18 50 18s28 8 27 28l-7-6-5 5-7-6-7 6-7-6-7 6-6-5z"/>','<path d="M25 47c1-16 11-23 25-23s24 7 25 23c-4-7-7-11-10-13-10-3-20-3-30 0-3 2-6 6-10 13z" fill="#1c1410"/><path fill-rule="evenodd" d="M31 82C12 64 16 18 50 12c34 6 38 52 19 70-2-1-3-3-3-5 13-15 11-51-16-51S21 62 34 77c0 2-1 4-3 5z" fill="#4a4668"/>','<path d="M24 52c-4 24 6 45 26 45s30-21 26-45c-2 7-6 10-11 9-5-3-10-4-15-2-5-2-10-1-15 2-5 1-9-2-11-9z"/><path d="M36 78q3 9 8 13M50 80v13M64 78q-3 9-8 13" stroke="#85552a" stroke-width="1.600" stroke-linecap="round" fill="none"/><path d="M21 40C19 14 33 5 50 5s31 9 29 35z" fill="#2f6b3c"/><path d="M32 38C30 17 39 7 50 7s20 10 18 31z" fill="#fff6e0"/><path d="M39 22c5-6 13-6 18 0l5-4v9l-5-4c-5 5-13 5-18-1z" fill="#ee7b30"/><path d="M17 43c6-10 20-13 33-13s27 3 33 13c-10-4-21-5-33-5s-23 1-33 5z" fill="#245530"/>','<path d="M25 47C22 26 35 20 50 20s28 6 25 27c-2-7-5-11-9-13-10-2-22-2-32 0-4 2-7 6-9 13z"/><path d="M36 74q14 12 28 0l-3 6q-11 6-22 0z" opacity=".55"/>','<circle cx="33" cy="34" r="8"/><circle cx="45" cy="30" r="8"/><circle cx="57" cy="30" r="8"/><circle cx="68" cy="35" r="8"/>','<path d="M27 37C27 18 31 7 42 9q8 4 16 0c11-2 15 9 15 28z"/><path d="M27 29h46v8H27z" fill="#e6394f"/><path d="M8 40c8-4 14-6 20-7 14 3 30 3 44 0 6 1 12 3 20 7-14 6-28 7-42 7S22 46 8 40z" fill="#3c364d"/>'][c.h];
+ const mouth={ok:'<path d="M39 64q11 14 22 0z" fill="#7a1230"/><path d="M42 65h16l-2 3H44z" fill="#fff"/>',wait:'<path d="M42 68h16" fill="none"/>',mad:'<path d="M40 71q10-10 20 0" fill="none"/>',odd:'<ellipse cx="50" cy="69" rx="5" ry="6" fill="#7a1230" stroke="none"/>'}[m];
+ const brow={ok:'M34 42q5-4 10-1M56 41q5-3 10 1',wait:'M34 43h10M56 43h10',mad:'M33 40l12 6M67 40l-12 6',odd:'M34 42q5-2 10 1M56 37q5-4 10 0'}[m];
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="${c.bg}"/><g fill="${c.hair}">${back}</g><path d="M17 84q8-13 24-14h18q16 1 24 14a47 47 0 0 1-66 0z" fill="${c.top||'#fffdf5'}"/><path d="M42 68h16v11q-8 8-16 0z" fill="${c.skin}"/><path d="M42 74q8 7 16 0v-4H42z" fill="#0003"/><ellipse cx="50" cy="53" rx="25" ry="27" fill="${c.skin}"/><path d="M62 29c16 11 17 38-4 50 22-3 27-40 4-50z" fill="#0002"/><g fill="${c.hair}">${front}</g><g fill="#23102e"><circle cx="40" cy="51" r="3.6"/><circle cx="60" cy="51" r="3.6"/></g><circle cx="41.3" cy="49.8" r="1.2" fill="#fff"/><circle cx="61.3" cy="49.8" r="1.2" fill="#fff"/><g stroke="#23102e" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="${brow}"/>${m=='ok'?'':mouth}</g>${m=='ok'?mouth:''}${c.h==1?'<g fill="none" stroke="#23102e" stroke-width="2"><circle cx="40" cy="51" r="8"/><circle cx="60" cy="51" r="8"/><path d="M48 51h4"/></g>':''}${c.h==5?'<path d="M50 60.500c-4-3-9-1-12 1.500-2 2-5 2-7 0 2 5 8 6 12 4 3-1 5-2 7-2.500 2 .5 4 1.500 7 2.500 4 2 10 1 12-4-2 2-5 2-7 0-3-2.500-8-4.500-12-1.500z" fill="#8f6238"/><path d="M48.600 74h2.800l.6 2.600c4.500-.4 7.500.6 7.800 2.600-.8 4.800-5 8.300-9.800 8.300s-9-3.500-9.800-8.300c.3-2 3.300-3 7.800-2.600z" fill="#8f6238"/><path d="M46 80.500q.5 2.500 2 4M50 80v5M54 80.500q-.5 2.500-2 4" stroke="#73492a" stroke-width="1" stroke-linecap="round" fill="none"/><g fill="#ffffff2e" stroke="#4a4150" stroke-width="1.700"><circle cx="39" cy="51" r="9.500"/><circle cx="61" cy="51" r="9.500"/><path d="M48 49q2-2 4 0M29.500 49l-4-1M70.500 49l4-1" fill="none"/></g>':''}${c.h==6?`<g fill="#c9784f"><circle cx="33" cy="60" r="1.200"/><circle cx="37" cy="62" r="1.200"/><circle cx="33.500" cy="64" r="1.200"/><circle cx="67" cy="60" r="1.200"/><circle cx="63" cy="62" r="1.200"/><circle cx="66.500" cy="64" r="1.200"/></g><path d="M48 58q2 2 4 0" stroke="#a85f3c" stroke-width="2" stroke-linecap="round" fill="none"/>${m=='ok'?'<path d="M51 64.500h4.500v3.800H51z" fill="#7a1230"/>':''}`:''}${c.h==7?'<path d="M26.500 46h47l-1.500 7c-1 5-5 6.500-10 6.500s-8-2.500-9.500-8h-5c-1.500 5.500-4.500 8-9.500 8s-9-1.500-10-6.500z" fill="#15121f"/><path d="M31 49l6 0-4 6zM56 49h6l-4 6z" fill="#ffffff40"/><path d="M37 80v13M63 80v13" stroke="#fffdf5" stroke-width="2.200" stroke-linecap="round"/><path d="M40 80q10 12 20 0" fill="none" stroke="#f5b921" stroke-width="2.600" stroke-dasharray="3 1.200"/><circle cx="50" cy="89" r="3.600" fill="#f5b921"/><circle cx="49" cy="88" r="1.200" fill="#fff4c2"/>':''}${c.h==11?'<path d="M14 88l9-26 19 24-5 11zM86 88l-9-26-19 24 5 11z" fill="#3c364d"/>':''}${c.h==8?'<path d="M47 52q3-2.500 6 0l1.500 6q-4.500 3.500-9 0z" fill="#dd7a62"/>':''}${c.set?`<path d="M21 52C17 20 32 9 50 9s33 11 29 43" fill="none" stroke="#1d1824" stroke-width="5"/><rect x="14" y="44" width="12" height="20" rx="6" fill="${c.set}"/><rect x="74" y="44" width="12" height="20" rx="6" fill="${c.set}"/><path d="M20 63q2 12 16 12" fill="none" stroke="#1d1824" stroke-width="2.600"/><circle cx="37" cy="75" r="3" fill="#1d1824"/>`:''}</svg>`}
+
+let S={mode:'rush',auto:false,best:{},snd:true,len:60};
+let ac=null,chal=null; // chal: the friend challenge being played
+function wake(){ // must run inside a tap. 'ambient' plays over the person's own music and obeys the silent switch
+ if(!S.snd)return;
+ try{if(!ac){if(navigator.audioSession)navigator.audioSession.type='ambient';ac=new(window.AudioContext||window.webkitAudioContext)()}if(ac.state!='running')ac.resume().catch(()=>{})}catch(e){ac=null}
+}
+function note(f,to,at,len,vol,type='sine'){
+ if(!S.snd||!ac||ac.state!='running')return;
+ const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+ v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len+.02);
+}
+const SND={send(){note(420,980,0,.09,.16)},ding(k=1){note(880*k,880*k,0,.16,.07);note(1320*k,1320*k,.06,.22,.06)},typo(){note(220,120,0,.18,.16,'triangle')},no(){note(160,140,0,.1,.12,'triangle')},read(){note(440,415,0,.18,.14,'triangle');note(330,247,.17,.34,.14,'triangle')},tick(){note(1500,1500,0,.03,.05)},end(){[523,659,784,1047].forEach((f,i)=>note(f,f,i*.09,.32,.1))}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('leftOnRead1')||'{}'))}catch(e){}
+if(!S.best||typeof S.best!='object')S.best={};if(S.mode!='live')S.mode='rush';S.auto=!!S.auto;if(![30,60,120,300,0].includes(S.len))S.len=60;
+const save=()=>{try{localStorage.setItem('leftOnRead1',JSON.stringify({...S,...(chal?chal.prev:{})}))}catch(e){}};
+// one minute keeps its old key, so scores from before there were lengths still count
+const key=id=>[id,S.mode=='rush'&&S.len!=60?'rush'+S.len:S.mode,S.auto?'auto':'raw'].join();
+const endless=()=>S.mode=='rush'&&!S.len, span=()=>({30:'30 seconds',60:'one minute',120:'2 minutes',300:'5 minutes'})[S.len], mmss=n=>(n/60|0)+':'+String(n%60).padStart(2,'0');
+const coarse=matchMedia('(pointer:coarse)').matches, inp=$('inp');
+let G=null,pick='all',raf=0;
+
+function show(v){const moved=$(v).hidden;for(const i of['home','play','end'])$(i).hidden=i!=v;document.documentElement.classList.toggle('playing',v=='play');if(moved)scrollTo(0,0);fit()}
+function home(){
+ stop();if(chal){Object.assign(S,chal.prev);chal=null}
+ $('snd').setAttribute('aria-pressed',S.snd);$('codeerr').hidden=true;
+ $('mRush').setAttribute('aria-pressed',S.mode=='rush');$('mLive').setAttribute('aria-pressed',S.mode=='live');
+ $('rule').textContent=endless()?'No timer. Text as long as you want, then tap the back arrow to see how you did.':S.mode=='rush'?`Send as many replies as you can in ${span()}.`:'Every reply gets less time. Leave three people on read and it ends.';
+ $('lens').hidden=S.mode!='rush';for(const b of $('lens').children)b.setAttribute('aria-pressed',+b.dataset.s==S.len);
+ $('auto').checked=S.auto;
+ $('inbox').innerHTML=[ALL,...C].map(c=>{const b=S.best[key(c.id)],score=b!=null?`<em>${b}<small>${S.mode=='rush'?'best WPM':'best run'}</small></em>`:'';
+  if(c==ALL)return `<button class="row all" data-id="all"><span class="faces" aria-hidden="true">${[C[0],C[2],C[3],C[1]].map(x=>face(x)).join('')}</span><span class="mid"><b>Everyone</b><small>They all blow up your phone</small></span>${score}</button>`;
+  const q=c.t[Math.random()*c.t.length|0][0].split('|'),t=c.who?c.who[q[0][0]].n+': '+q[0].slice(3):q[0];
+  return `<button class="row th" data-id="${c.id}" style="${skin(c)}"><span class="wall"></span><span class="pic">${face(c)}<u></u></span><span class="mid"><b>${c.n}</b><small>${c.s}</small><q>${esc(t)}</q></span>${score||`<em><i aria-label="New">${q.length}</i></em>`}</button>`}).join('');
+ $('inbox').querySelectorAll('.row.th').forEach(e=>e.style.setProperty('--w',wall(C.find(c=>c.id==e.dataset.id))));
+ show('home');
+}
+{const one=C.filter(c=>!c.who),bro=C.find(c=>c.who),mood=['ok','ok','ok','odd','mad','odd','ok','wait','mad','ok'];
+$('bld').innerHTML=`<div class="pent"><button class="win" data-id="${bro.id}" style="${skin(bro)}" aria-label="${bro.n}">${Object.values(bro.who).map((p,i)=>face(p,['mad','ok','odd'][i])).join('')}</button></div><div class="fl">${one.map((c,i)=>`<button class="win" data-id="${c.id}" style="${skin(c)}" aria-label="${c.n}">${face(c,mood[i])}</button>`).join('')}</div>`+[[13,80,0],[74,80,2],[33,166,4],[60,-16,3],[90,166,1]].map(([x,y,d])=>`<span class="ping" style="left:${x}%;top:${y}px;animation-delay:${d}s"><i></i><i></i><i></i></span>`).join('');
+$('bld').onclick=e=>{const w=e.target.closest('.win');if(w)start(w.dataset.id)}}
+
+const isEmo=c=>/\p{Extended_Pictographic}/u.test(c), POOL=[...new Set(C.flatMap(c=>c.t.flatMap(t=>Array.from(t[1]).filter(isEmo))))];
+// six emoji to tap: the one the reply needs, hidden among others. Only on levels that use emoji.
+function tray(){
+ const on=G.c.t.some(t=>Array.from(t[1]).some(isEmo));$('emo').hidden=!on;if(!on)return;
+ const need=[...new Set(G.goal.filter(isEmo))];
+ $('emo').innerHTML=shuf([...need,...shuf(POOL.filter(e=>!need.includes(e))).slice(0,6-need.length)]).map(e=>`<button type="button" tabindex="-1">${e}</button>`).join('');
+}
+const dice=n=>()=>{n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuf=(a,rnd=Math.random)=>{a=[...a];for(let i=a.length;i>1;){const j=rnd()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.replace(/[\u2018\u2019\u02BC]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u2026/g,'...').replace(/\u00A0/g,' ').replace(/\uFE0F/g,'').replace(/[\u{1F3FB}-\u{1F3FF}]/gu,'').trimStart();
+const same=(a,b)=>S.auto?a.toLowerCase()==b.toLowerCase():a==b;
+function lev(a,b){let p=[...b.keys(),b.length];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(same(a[i-1],b[j-1])?0:1));p=q}return p[b.length]}
+
+function start(id,c=null){
+ pick=id;chal=c;wake();const seed=c?c.seed:Math.random()*1679616|0;
+ G={seed,rnd:dice(seed),tm:[],decks:{},c:null,n:0,sent:0,good:0,chars:0,miss:0,keys:{},streak:0,top:0,oops:[],life:3,t:0,limit:0,left:0,on:false,paused:false,last:0,pre:0,wasOk:true,mood:''};
+ inp.setAttribute('autocorrect',S.auto?'on':'off');inp.setAttribute('autocapitalize',S.auto?'sentences':'none');inp.spellcheck=S.auto;
+ inp.placeholder='Start typing to begin';$('combo').className='big';$('play').querySelectorAll('.cf').forEach(e=>e.remove());$('list').innerHTML='';$('pause').hidden=true;
+ show('play');next();
+ inp.focus({preventScroll:true}); // must stay inside the tap, or iPhones keep the keyboard shut
+ fit();cancelAnimationFrame(raf);G.last=performance.now();raf=requestAnimationFrame(tick);
+}
+function stop(){cancelAnimationFrame(raf);if(G)G.tm.forEach(clearTimeout);G=null;inp.blur()}
+// code: contact, mode (r/s), autocorrect (a) or not (m), order, score to beat
+const codeOf=score=>[pick,(S.mode=='rush'?'r'+(S.len==60?'':S.len):'s')+(S.auto?'a':'m'),G.seed.toString(36),score].join('-');
+function readCode(t){
+ const m=t.toLowerCase().match(new RegExp('\\b('+['all',...C.map(c=>c.id)].join('|')+')-(r(?:30|120|300)?|s)([am])-([0-9a-z]{1,4})-(\\d{1,3})(?![0-9a-z-])'));
+ return m&&{id:m[1],mode:m[2][0]=='r'?'rush':'live',len:+m[2].slice(1)||60,auto:m[3]=='a',seed:parseInt(m[4],36),beat:+m[5]};
+}
+function next(){
+ const g=G;
+ if(pick!='all')g.c=C.find(c=>c.id==pick);
+ else if(g.n%3==0){const o=C.filter(c=>c!=g.c);g.c=o[g.rnd()*o.length|0];$('list').innerHTML=''}
+ const d=g.decks[g.c.id]; if(!d||!d.length){const n=shuf(g.c.t,g.rnd);if(n.at(-1)==g.prev)n.unshift(n.pop());g.decks[g.c.id]=n}
+ const[q,a]=g.prev=g.decks[g.c.id].pop();
+ g.goal=Array.from(a);g.wasOk=true;g.clean=true;g.pre=0;g.typed=[];
+ g.limit=g.left=(2.5+Math.max(g.goal.length,12)*.34)*Math.max(.35,.94**g.n);g.n++;
+ inp.value='';dress($('play'),g.c);document.body.style.setProperty('--under',getComputedStyle(document.querySelector('.dock')).backgroundColor);tray();$('pname').textContent=g.c.n;const say1=x=>g.c.who?say(g.c.who[x[0]],x.slice(3)):bub(x,'in',g.grp);
+ g.tm.forEach(clearTimeout);g.tm=[];if(g.grp)unhide(g.grp);
+ g.grp=document.createElement('div');g.grp.className='g';$('list').append(g.grp);
+ if(g.roast&&g.roast.c==g.c)g.roast.t.split('|').forEach(say1);g.roast=null;for(const x of g.grp.children)x.dataset.roast=1;q.split('|').forEach(say1);dots(g);$('play').classList.toggle('tight',!$('emo').hidden);allSeen();g.mood='';paint();allSeen();hud();
+}
+const unhide=e=>{e.classList.remove('hid');for(const x of[e,...e.querySelectorAll('.hid,.wait')])x.classList.remove('hid','wait')};
+// each text shows as typing dots first. Bubbles already have their full size, so nothing jumps, and you can type the whole time
+function dots(g){
+ const rows=[...g.grp.children],bubOf=e=>e.matches('.b')?e:e.querySelector('.b');
+ rows.forEach(e=>e.classList.add('hid'));
+ const typing=i=>{const e=rows[i];if(!e)return;e.classList.remove('hid');bubOf(e).classList.add('wait');
+  g.tm.push(setTimeout(()=>{bubOf(e).classList.remove('wait');const w=g.c.who?Object.values(g.c.who).findIndex(p=>e.textContent.startsWith(p.n)):0;SND.ding([1,.84,1.19][w]||1);typing(i+1)},i?Math.min(170,420/(rows.length-1)):240))};
+ typing(0);
+}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function party(t,at=$('play')){
+ if(t){const c=$('combo');c.textContent=t;c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}
+ if(!calm)for(let i=0;i<22;i++){const e=document.createElement('i'),a=Math.random()*6.28,d=70+Math.random()*130;e.className='cf';e.style.cssText=`background:${['#ff4b5f','#ffd43b','#35c759','#4aa8ff','#fffdf5'][i%5]};--x:${Math.cos(a)*d*1.2|0}px;--y:${-Math.abs(Math.sin(a)*d*1.5)-30|0}px;--r:${Math.random()*900-450|0}deg`;e.onanimationend=()=>e.remove();at.append(e)}
+}
+// every text he just sent has to be visible: if the stack is too tall, sit the bubbles side by side
+function allSeen(){const e=G&&G.grp;if(!e)return;e.classList.remove('side');const big=()=>e.offsetHeight+12>$('thread').clientHeight;e.classList.toggle('side',big());
+ if(big()&&$('thread').clientHeight)e.querySelectorAll('[data-roast]').forEach(x=>x.classList.add('gone'))} // tiny phones: the text you need wins over the roast
+function say(p,t){const w=document.createElement('div'),b=document.createElement('div'),n=document.createElement('b');w.className='from';w.innerHTML=face(p);b.className='b in';n.textContent=p.n+' ';n.style.color=p.ink;b.append(n,t);w.append(b);G.grp.append(w)}
+function bub(t,k,to=$('list')){const e=document.createElement('div');e.className=k=='in'||k=='me'?'b '+k:k;e.textContent=t;to.append(e);$('thread').scrollTop=0}
+function paint(){
+ const g=G,v=g.typed,x=v.findIndex((c,i)=>g.goal[i]==null||!same(c,g.goal[i])),ok=x<0;
+ $('goal').innerHTML=g.goal.map((c,i)=>{const k=i<v.length?(same(c,v[i])?'ok':'no'):i==v.length?'at':'';return k?`<span class="${k}">${esc(c)}</span>`:esc(c)}).join('');
+ inp.classList.toggle('err',!ok);
+ $('send').classList.toggle('go',ok&&v.length==g.goal.length);
+ g.pre=ok?v.length:x;return ok;
+}
+function hud(){
+ const g=G,r=S.mode=='rush',L=S.len,f=!r?g.left/g.limit:L?(L-g.t)/L:1;
+ {const n=Math.ceil(L-g.t),t=!r?g.sent:!L?mmss(g.t|0):L>60?mmss(n):n;if($('clock').textContent!=t)$('clock').textContent=t;$('clock').classList.toggle('long',r&&(L>60||!L))}
+ $('clock').style.setProperty('--p',Math.max(0,f).toFixed(3));$('play').classList.toggle('low',r?!!L&&L-g.t<=10:f<.3);
+ const m=g.odd?'odd':r?(g.streak>2?'ok':'wait'):f>.6?'ok':f>.3?'wait':'mad';
+ if(g.mood!=m+g.c.id){g.mood=m+g.c.id;$('pface').innerHTML=face(g.c,m)}
+ const txt=r?(g.streak>1?g.streak+' clean in a row':g.sent+' sent'):g.life+(g.life==1?' chance left':' chances left');
+ if($('pstat').textContent!=txt)$('pstat').textContent=txt;
+}
+function tick(now){
+ if(!G)return;const g=G,dt=Math.min(.25,(now-g.last)/1000);g.last=now;
+ if(g.on&&!g.paused){
+  g.t+=dt;
+  if(S.mode=='rush'){if(S.len){const n=Math.ceil(S.len-g.t);if(n<=5&&n>0&&n!=g.tk){g.tk=n;SND.tick()}if(g.t>=S.len){g.t=S.len;return over()}}}
+  else if((g.left-=dt)<=0){
+   g.life--;g.streak=0;g.chars+=g.pre;g.good+=g.pre;bub('Left on read','note bad');SND.read();navigator.vibrate?.(120);
+   if(!g.life)return over();
+   next();
+  }
+  hud();
+ }
+ raf=requestAnimationFrame(tick);
+}
+inp.addEventListener('input',()=>{
+ if(!G)return;const g=G;
+ if(!g.on&&inp.value){g.on=true;g.last=performance.now();inp.placeholder='Reply'}
+ const before=g.pre;g.typed=Array.from(norm(inp.value));
+ // a trailing space from autocorrect or swipe is not a typo
+ if(g.typed.length==g.goal.length+1&&g.typed.at(-1)==' ')g.typed.pop();
+ const ok=paint();
+ if(!ok&&g.wasOk){g.miss++;g.clean=false;const k=g.goal[g.pre];if(k)g.keys[k]=(g.keys[k]||0)+1}
+ g.wasOk=ok;
+ if(g.odd&&g.typed.length>3)g.odd=false;
+});
+$('comp').addEventListener('submit',e=>{
+ e.preventDefault();if(!G||!G.on||G.paused)return;const g=G;
+ const v=Array.from(norm(inp.value).trimEnd()),d=lev(v,g.goal);
+ if(!v.length||d/g.goal.length>.35){const c=$('comp');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');SND.no();navigator.vibrate?.(40);return}
+ g.sent++;g.chars+=g.goal.length;g.good+=Math.max(0,g.goal.length-d);g.miss+=Math.max(0,d-1);
+ bub(v.join(''),'me');const mine=$('list').lastChild;
+ if(d){const o=g.c.typo.filter(x=>x!=g.last1);g.last1=o[Math.random()*o.length|0];g.roast={c:g.c,t:g.last1};SND.typo();bub(d==1?'Sent with a typo':`Sent with ${d} typos`,'note bad');g.oops.push(v.join(''));g.odd=true}else{g.odd=false;SND.send();if(g.clean){const e=document.createElement('s');e.textContent=g.c.react;mine.append(e)}}
+ g.streak=d||!g.clean?0:g.streak+1;g.top=Math.max(g.top,g.streak);if(g.streak&&g.streak%5==0)party(g.streak+' in a row!');navigator.vibrate?.(12);
+ next();
+});
+for(const ev of['paste','drop'])inp.addEventListener(ev,e=>e.preventDefault());
+for(const ev of['pointerdown','mousedown'])$('emo').addEventListener(ev,e=>e.preventDefault());
+$('emo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G||G.paused)return;
+ inp.setRangeText(b.textContent,inp.selectionStart,inp.selectionEnd,'end');inp.dispatchEvent(new Event('input'));inp.focus({preventScroll:true})});
+$('send').addEventListener('pointerdown',e=>e.preventDefault()); // keeps the keyboard up
+$('send').addEventListener('mousedown',e=>e.preventDefault());
+function pause(){if(G&&G.on&&!G.paused){G.paused=true;$('pause').hidden=false}}
+function resume(){if(!G)return;wake();G.paused=false;G.last=performance.now();$('pause').hidden=true;inp.focus({preventScroll:true})}
+inp.addEventListener('blur',()=>{setTimeout(()=>{if(G&&document.activeElement!=inp)pause();fit()},120)});
+inp.addEventListener('focus',()=>{if(G?.paused)resume();fit();setTimeout(fit,350)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();inp.blur()}});
+$('pause').onclick=resume;$('quit').onclick=()=>G&&endless()&&G.sent?over():home();
+$('lens').onclick=e=>{const b=e.target.closest('button');if(b){S.len=+b.dataset.s;save();home()}};$('thread').onclick=$('goal').onclick=()=>inp.focus({preventScroll:true});
+
+function over(){
+ const g=G;if(S.mode=='rush'){g.good+=g.pre;g.chars+=g.pre}
+ const wpm=g.t>1?Math.round(g.good/5/(g.t/60)):0,acc=g.chars?Math.max(0,Math.round(100*(1-g.miss/Math.max(g.chars,g.miss)))):0;
+ const score=S.mode=='rush'?wpm:g.sent,k=key(pick),old=S.best[k],rec=!endless()&&score>0&&(old==null||score>old),who=pick=='all'?ALL:g.c;
+ if(rec){S.best[k]=score;save()}
+ const tier=S.mode=='rush'?(wpm<30?0:wpm<55?1:2):(g.sent<8?0:g.sent<16?1:2);dress($('end'),g.c);
+ $('eface').innerHTML=face(g.c.who?g.c.who.T:g.c,['mad','wait','ok'][tier]);$('ewho').textContent=g.c.who?g.c.who.T.n+' in '+g.c.n:g.c.n;$('esay').textContent=g.c.says[tier];
+ $('eday').textContent=(endless()?'No limit':S.mode=='rush'?span()[0].toUpperCase()+span().slice(1):'Survival')+' with '+(pick=='all'?'everyone':g.c.n);$('ewpm').textContent=wpm;
+ $('ehead').textContent=S.mode=='live'?`${g.sent} ${g.sent==1?'reply':'replies'} survived`:endless()?'Nice chat':rec&&old!=null?'New personal best':'Time’s up';
+ $('copy').hidden=endless();$('esub').textContent=endless()?`You texted for ${mmss(g.t|0)}.`:rec?(old==null?'First score on the board.':`Your old best was ${old}.`):old!=null?`Your best with ${who.n} is ${old}${S.mode=='rush'?' WPM':' replies'}.`:'Send a reply to get on the board.';
+ $('stats').innerHTML=[[acc+'%','accuracy'],[g.sent,'sent'],[g.top,'clean streak']].map(([a,b])=>`<div><span class="big">${a}</span><small>${b}</small></div>`).join('');
+ const ks=Object.entries(g.keys).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ $('trouble').innerHTML=ks.length?'<h3>Keys your thumbs missed</h3><div class="keys">'+ks.map(([a,n])=>`<b>${a==' '?'space':esc(a)}<small>${n}×</small></b>`).join('')+'</div>':'';
+ $('oops').innerHTML=g.oops.length?'<h3>You actually sent this</h3>'+g.oops.slice(0,4).map(o=>`<div class="b me">${esc(o)}</div>`).join(''):'';
+ const code=codeOf(score);$('copy').textContent='Challenge a friend';$('cmsg').textContent='';
+ $('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(`I got ${score} ${S.mode=='rush'?'WPM in '+span():'replies'} texting ${who.n} on Left on read. Same texts, same order, beat me. ${/github\.io$/.test(location.hostname)?location.origin+location.pathname+'#'+code:'Code: '+code}`);$('copy').textContent='Copied, go send it';$('cmsg').textContent='Your code: '+code}
+  catch(e){$('cmsg').textContent='Send your friend this code: '+code}};
+ if(chal){const b=chal.beat,u=S.mode=='rush'?' WPM':' replies';$('ehead').textContent=score>b?'You won':score==b?'It’s a tie':'They got you';$('esub').textContent=`You ${score}, them ${b}${u}.`}
+ SND.end();
+ stop();show('end');if(rec&&old!=null)party('',$('end'));
+ $('again').disabled=true;setTimeout(()=>$('again').disabled=false,500); // stray thumb taps
+}
+$('again').onclick=()=>start(pick,chal);
+$('codebox').onsubmit=e=>{e.preventDefault();const c=readCode($('code').value);if(!c){$('codeerr').textContent='That code doesn’t look right. Paste the whole message your friend sent.';$('codeerr').hidden=false;return}
+ c.prev={mode:S.mode,auto:S.auto,len:S.len};S.mode=c.mode;if(c.mode=='rush')S.len=c.len;S.auto=c.auto;$('code').value='';start(c.id,c)};$('back').onclick=home;
+$('inbox').onclick=e=>{const r=e.target.closest('.row');if(r)start(r.dataset.id)};
+$('mRush').onclick=()=>{S.mode='rush';save();home()};$('mLive').onclick=()=>{S.mode='live';save();home()};
+$('snd').onclick=()=>{S.snd=!S.snd;save();$('snd').setAttribute('aria-pressed',S.snd);wake();if(S.snd)setTimeout(()=>SND.ding(),80)};
+$('auto').onchange=e=>{S.auto=e.target.checked;save();home()};
+
+// Keep the game above the keyboard. Some in-app browsers never report it, so fall back to the top half.
+const vv=window.visualViewport;let tall=innerHeight,wide=innerWidth;
+function fit(){
+ if(innerWidth!=wide){wide=innerWidth;tall=innerHeight}tall=Math.max(tall,innerHeight);
+ let h=vv?vv.height:innerHeight;
+ // iPhone keyboards are about 300 tall with no suggestion bar, so use the gap above them
+ if(coarse&&G&&h>tall*.8)h=/iPhone/.test(navigator.userAgent)&&!S.auto&&tall>680?tall-312:tall*.52;
+ const s=document.documentElement.style;s.setProperty('--h',Math.round(h)+'px');s.setProperty('--top',Math.round(vv?vv.offsetTop:0)+'px');$('play').classList.toggle('mini',h<345);allSeen();
+}
+// iPhones slide the page when a finger drags it or the keyboard opens: block the drag and snap back
+$('play').addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+const headUp=()=>{if(G&&coarse)document.querySelector('#play header').scrollIntoView({block:'nearest'})};
+inp.addEventListener('focus',()=>[60,400,900].forEach(t=>setTimeout(headUp,t)));$('comp').addEventListener('submit',headUp);
+function unslide(){if(!G)return;if(scrollX||scrollY||document.body.scrollTop||document.documentElement.scrollTop){scrollTo(0,0);document.body.scrollTop=0}
+ if(vv&&Math.round(vv.offsetTop)+'px'!=document.documentElement.style.getPropertyValue('--top'))fit()}
+setInterval(unslide,200);addEventListener('scroll',unslide);
+vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);addEventListener('resize',fit);
+function invited(){const c=readCode(location.hash.slice(1));$('dare').hidden=!c;if(!c)return;
+ const n=c.id=='all'?'everyone':C.find(x=>x.id==c.id).n;$('dare').textContent=`You got challenged! Beat ${c.beat} ${c.mode=='rush'?'WPM':'replies'} texting ${n}`;
+ $('dare').onclick=()=>{$('code').value=location.hash.slice(1);$('codebox').requestSubmit();history.replaceState(null,'',location.pathname);$('dare').hidden=true}}
+addEventListener('hashchange',invited);
+home();invited();
+}</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body></html>
