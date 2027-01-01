@@ -54,7 +54,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-he
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--line);border-radius:18px;padding:4px}
 .seg button{border-radius:14px;font-weight:800;padding:0}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--sheet);box-shadow:0 2px 6px #0004}
-#snd{width:52px;flex:none;border-radius:18px;background:var(--line);display:grid;place-items:center;padding:0}#snd[aria-pressed=false] .wv{display:none}#snd[aria-pressed=true] .x{display:none}
+@media (max-width:385px){.bar1 .seg button{font-size:15px;padding-inline:2px}}#mus{width:46px;flex:none;border-radius:18px;background:var(--line);display:grid;place-items:center;padding:0}#mus[aria-pressed=true] .x{display:none}#mus[aria-pressed=false] svg{opacity:.75}.bar1{gap:6px!important}#snd{width:46px;flex:none;border-radius:18px;background:var(--line);display:grid;place-items:center;padding:0}#snd[aria-pressed=false] .wv{display:none}#snd[aria-pressed=true] .x{display:none}
 #dare{width:100%;margin-bottom:12px;background:#d81e4a;font-size:17px;min-height:56px;line-height:1.2;border-radius:20px}#lens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);gap:6px;margin-top:8px}#lens button{padding:0;border-radius:14px;background:var(--line);font-weight:800;font-size:15px}#lens [aria-pressed=true]{background:#2f4bff;color:#fff}
 #clock.long{font-size:18px!important}#rule{margin:10px 4px 12px;color:var(--soft);font-size:15px}
 #inbox{display:grid;gap:8px}
@@ -112,7 +112,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-he
   <button id="moved" hidden><span class="faces" aria-hidden="true"></span><span><b></b><small>Say hi. Tap to hide this.</small></span></button>
   <button id="dare" class="pill" hidden></button>
   <div id="boards"><button id="lbopen"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 10H5c0 10 4 14 10 15M36 10h7c0 10-4 14-10 15" fill="none" stroke="#c98a00" stroke-width="4" stroke-linecap="round"/><path d="M11 6h26v12c0 9-5 15-13 15S11 27 11 18z" fill="#ffc933"/><path d="M29 6h8v12c0 8-4 14-11 15 4-6 4-18 3-27z" fill="#e39e00"/><path d="M24 11l2 4 4.500.6-3.300 3 .9 4.400-4.100-2.200-4.100 2.200.9-4.400-3.300-3 4.500-.6z" fill="#fff6d6"/><path d="M21 32h6v6h-6z" fill="#e39e00"/><path d="M14 38h20v5H14z" fill="#7a4a24"/></svg><span><b>Best WPM</b><small>Leaderboard</small></span></button><button id="lbrank"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l18 6v14c0 11-8 18-18 22C14 41 6 34 6 23V9z" fill="#1b0d24"/><path d="M24 7l14 5v11c0 9-6 14-14 18-8-4-14-9-14-18V12z" fill="#ff5f5f"/><path d="M24 7l14 5v11c0 9-6 14-14 18z" fill="#0002"/><path d="M26 13l-9 12h6l-2 9 10-13h-6z" fill="#fff6ea"/></svg><span><b>Ranked</b><small>Leaderboard</small></span></button></div>
-  <div class="bar1"><div class="seg" role="group" aria-label="Game mode"><button id="mRush">Timed</button><button id="mRank">Ranked</button><button id="mLive">Survival</button></div><button id="snd" aria-label="Sounds"><svg width="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="wv" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
+  <div class="bar1"><div class="seg" role="group" aria-label="Game mode"><button id="mRush">Timed</button><button id="mRank">Ranked</button><button id="mLive">Survival</button></div><button id="mus" class="ib" aria-label="Menu music"><svg width="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.500V5.500l10-2v12"/><circle cx="6.500" cy="17.500" r="2.500" fill="currentColor"/><circle cx="16.500" cy="15.500" r="2.500" fill="currentColor"/><path class="x" d="M3.500 3.500l17 17" stroke="var(--hot)" stroke-width="3"/></svg></button><button id="snd" aria-label="Sounds"><svg width="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="wv" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
   <div id="lens" role="group" aria-label="How long"><button data-s="30">30 sec</button><button data-s="60">1 min</button><button data-s="120">2 min</button><button data-s="300">5 min</button><button data-s="0">No limit</button></div>
   <p id="rule"></p>
   <div id="rank" hidden></div>
@@ -653,10 +653,10 @@ function face(c,m='ok'){ // m: ok | wait | mad | odd
  const brow={ok:'M34 42q5-4 10-1M56 41q5-3 10 1',wait:'M34 43h10M56 43h10',mad:'M33 40l12 6M67 40l-12 6',odd:'M34 42q5-2 10 1M56 37q5-4 10 0'}[m];
  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="${c.bg}"/>${c.id=='kc'?'':'<g clip-path="url(#disc)">'}${x.size?'':`<g fill="${c.hair}">${back}</g>`}${x.body||`<path d="M17 84q8-13 24-14h18q16 1 24 14a47 47 0 0 1-66 0z" fill="${c.top||'#fffdf5'}"/>`}${x.size?`<g transform="translate(50 64) scale(${x.size}) translate(-50 -76)">`:''}<path d="M42 68h16v11q-8 8-16 0z" fill="${c.skin}"/><path d="M42 74q8 7 16 0v-4H42z" fill="#0003"/>${x.under||''}<ellipse cx="50" cy="53" rx="${x.head?x.head[0]:25}" ry="${x.head?x.head[1]:27}" fill="${c.skin}"/><path d="M62 29c16 11 17 38-4 50 22-3 27-40 4-50z" fill="#0002"/><g fill="${c.hair}">${front}</g>${x.hair||''}${x.eyes?x.eyes(m):`<g fill="#23102e"><circle cx="40" cy="51" r="3.6"/><circle cx="60" cy="51" r="3.6"/></g><circle cx="41.3" cy="49.8" r="1.2" fill="#fff"/><circle cx="61.3" cy="49.8" r="1.2" fill="#fff"/>`}<g stroke="#23102e" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="${brow}"/>${m=='ok'?'':mouth}</g>${m=='ok'?mouth:''}${c.h==1&&!x.nospec?'<g fill="none" stroke="#23102e" stroke-width="2"><circle cx="40" cy="51" r="8"/><circle cx="60" cy="51" r="8"/><path d="M48 51h4"/></g>':''}${c.h==5?'<path d="M50 60.500c-4-3-9-1-12 1.500-2 2-5 2-7 0 2 5 8 6 12 4 3-1 5-2 7-2.500 2 .5 4 1.500 7 2.500 4 2 10 1 12-4-2 2-5 2-7 0-3-2.500-8-4.500-12-1.500z" fill="#8f6238"/><path d="M48.600 74h2.800l.6 2.600c4.500-.4 7.500.6 7.800 2.600-.8 4.800-5 8.300-9.800 8.300s-9-3.500-9.800-8.300c.3-2 3.300-3 7.800-2.600z" fill="#8f6238"/><path d="M46 80.500q.5 2.500 2 4M50 80v5M54 80.500q-.5 2.500-2 4" stroke="#73492a" stroke-width="1" stroke-linecap="round" fill="none"/><g fill="#ffffff2e" stroke="#4a4150" stroke-width="1.700"><circle cx="39" cy="51" r="9.500"/><circle cx="61" cy="51" r="9.500"/><path d="M48 49q2-2 4 0M29.500 49l-4-1M70.500 49l4-1" fill="none"/></g>':''}${c.h==6?`<g fill="#c9784f"><circle cx="33" cy="60" r="1.200"/><circle cx="37" cy="62" r="1.200"/><circle cx="33.500" cy="64" r="1.200"/><circle cx="67" cy="60" r="1.200"/><circle cx="63" cy="62" r="1.200"/><circle cx="66.500" cy="64" r="1.200"/></g><path d="M48 58q2 2 4 0" stroke="#a85f3c" stroke-width="2" stroke-linecap="round" fill="none"/>${m=='ok'?'<path d="M51 64.500h4.500v3.800H51z" fill="#7a1230"/>':''}`:''}${c.h==7?'<path d="M26.500 46h47l-1.500 7c-1 5-5 6.500-10 6.500s-8-2.500-9.500-8h-5c-1.500 5.500-4.500 8-9.500 8s-9-1.500-10-6.500z" fill="#15121f"/><path d="M31 49l6 0-4 6zM56 49h6l-4 6z" fill="#ffffff40"/><path d="M37 80v13M63 80v13" stroke="#fffdf5" stroke-width="2.200" stroke-linecap="round"/><path d="M40 80q10 12 20 0" fill="none" stroke="#f5b921" stroke-width="2.600" stroke-dasharray="3 1.200"/><circle cx="50" cy="89" r="3.600" fill="#f5b921"/><circle cx="49" cy="88" r="1.200" fill="#fff4c2"/>':''}${c.h==12?'<circle cx="25.500" cy="62" r="2.300" fill="#ffd54a"/><path d="M34 77L26 96M66 77l8 19" stroke="#4a4458" stroke-width="6" stroke-linecap="round"/><path d="M42 78l8 9 8-9 2 12H40z" fill="#fff"/>':''}${c.h==14?'<path d="M50 59.500c-8-5-17-1-20 6.500 7 2 14 2 20-2.500 6 4.500 13 4.500 20 2.500-3-7.500-12-11.500-20-6.500z" fill="#8d8f98"/><path d="M38 76l12 10 12-10 4 8-9 6H43l-9-6z" fill="#fff"/><path d="M46 84h8l-2 4 3 9H45l3-9z" fill="#b3263a"/>':''}${c.h==15?'<path d="M34 57q6 4 11 0M55 57q6 4 11 0" stroke="#00000038" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M42 77v2M47 79v2M53 79v2M58 77v2" stroke="#a5622d" stroke-width="1.600" stroke-linecap="round"/>':''}${c.h==11?'<path d="M14 88l9-26 19 24-5 11zM86 88l-9-26-19 24 5 11z" fill="#3c364d"/>':''}${c.h==8?'<path d="M47 52q3-2.500 6 0l1.500 6q-4.500 3.500-9 0z" fill="#dd7a62"/>':''}${c.set?`<path d="M21 52C17 20 32 9 50 9s33 11 29 43" fill="none" stroke="#1d1824" stroke-width="5"/><rect x="14" y="44" width="12" height="20" rx="6" fill="${c.set}"/><rect x="74" y="44" width="12" height="20" rx="6" fill="${c.set}"/><path d="M20 63q2 12 16 12" fill="none" stroke="#1d1824" stroke-width="2.600"/><circle cx="37" cy="75" r="3" fill="#1d1824"/>`:''}${x.over?x.over(m):''}${x.size?'</g>':''}${c.id=='kc'?'':'</g>'}</svg>`}
 
-let S={mode:'rush',auto:false,best:{},snd:true,len:60};
+let S={mode:'rush',auto:false,best:{},snd:true,mus:true,len:60};
 let ac=null,chal=null,rk=null;const putBack=()=>{const h=chal||rk;if(h)Object.assign(S,h.prev);chal=rk=null}; // chal: the friend challenge being played
 function wake(){ // must run inside a tap. 'ambient' plays over the person's own music and obeys the silent switch
- if(!S.snd)return;
+ if(!S.snd&&S.mus===false)return;
  try{if(!ac){if(navigator.audioSession)navigator.audioSession.type='ambient';ac=new(window.AudioContext||window.webkitAudioContext)()}if(ac.state!='running')ac.resume().catch(()=>{})}catch(e){ac=null}
 }
 function note(f,to,at,len,vol,type='sine'){
@@ -664,6 +664,19 @@ function note(f,to,at,len,vol,type='sine'){
  const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len+.02);
 }
+/* ---------- menu music: one file that loops with no gap, only on the menu and leaderboard ---------- */
+const MUSIC='menu.mp3',LOOP=32,IN=.7;let mbuf=null,mload=0,mnode=null,mgain=null,mpos=0,mt0=0;
+async function getMusic(){if(mbuf||mload)return;mload=1;try{
+ const d=MUSIC.startsWith('data:')?Uint8Array.from(atob(MUSIC.split(',')[1]),c=>c.charCodeAt(0)).buffer:await fetch(MUSIC).then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()});
+ mbuf=await new Promise((y,n)=>{const p=ac.decodeAudioData(d,y,n);if(p&&p.catch)p.catch(n)});music()}catch(e){setTimeout(()=>mload=0,15000);return}mload=0}
+function music(){ // plays or fades to match the screen you are on
+ const on=S.mus!==false&&!document.hidden&&(!$('home').hidden||!$('board').hidden);
+ if(!ac)return;
+ if(on&&!mnode){if(!mbuf){getMusic();return}if(ac.state!='running')return;
+  mgain=ac.createGain();mgain.gain.setValueAtTime(.0001,ac.currentTime);mgain.gain.linearRampToValueAtTime(.34,ac.currentTime+.5);mgain.connect(ac.destination);
+  mnode=ac.createBufferSource();mnode.buffer=mbuf;mnode.loop=true;mnode.loopStart=IN;mnode.loopEnd=IN+LOOP;mnode.connect(mgain);mnode.start(0,IN+mpos);mt0=ac.currentTime-mpos}
+ else if(!on&&mnode){const n=mnode,g=mgain,t=ac.currentTime,d=document.hidden?.02:.35;mpos=(t-mt0)%LOOP;mnode=null;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(.0001,t+d);n.stop(t+d+.03);n.onended=()=>g.disconnect()}}
+for(const e of['click','touchend','keydown'])addEventListener(e,()=>{if(S.mus===false||mnode||$('home').hidden&&$('board').hidden)return;wake();if(!ac)return;if(ac.state=='running')music();else ac.resume().then(music).catch(()=>{})});
 const SND={send(){note(420,980,0,.09,.16)},ding(k=1){note(880*k,880*k,0,.16,.07);note(1320*k,1320*k,.06,.22,.06)},typo(){note(220,120,0,.18,.16,'triangle')},no(){note(160,140,0,.1,.12,'triangle')},read(){note(440,415,0,.18,.14,'triangle');note(330,247,.17,.34,.14,'triangle')},tick(){note(1500,1500,0,.03,.05)},end(){[523,659,784,1047].forEach((f,i)=>note(f,f,i*.09,.32,.1))}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('leftOnRead1')||'{}'))}catch(e){}
 if(!S.best||typeof S.best!='object')S.best={};if(S.mode!='live'&&S.mode!='ranked')S.mode='rush';S.auto=!!S.auto;if(![30,60,120,300,0].includes(S.len))S.len=60;
@@ -674,10 +687,10 @@ const endless=()=>S.mode=='rush'&&!S.len, span=()=>({30:'30 seconds',60:'one min
 const coarse=matchMedia('(pointer:coarse)').matches, inp=$('inp');
 let G=null,pick='all',raf=0;
 
-function show(v){const moved=$(v).hidden;for(const i of['home','play','end','board'])$(i).hidden=i!=v;document.documentElement.classList.toggle('playing',v=='play');if(moved)scrollTo(0,0);fit()}
+function show(v){const moved=$(v).hidden;for(const i of['home','play','end','board'])$(i).hidden=i!=v;document.documentElement.classList.toggle('playing',v=='play');if(moved)scrollTo(0,0);fit();music()}
 function home(){
  stop();putBack();
- $('snd').setAttribute('aria-pressed',S.snd);$('codeerr').hidden=true;post();postRank();
+ $('mus').setAttribute('aria-pressed',S.mus!==false);$('snd').setAttribute('aria-pressed',S.snd);$('codeerr').hidden=true;post();postRank();
  $('mRush').setAttribute('aria-pressed',S.mode=='rush');$('mLive').setAttribute('aria-pressed',S.mode=='live');$('mRank').setAttribute('aria-pressed',S.mode=='ranked');const R=S.mode=='ranked';$('rank').hidden=!R;$('inbox').hidden=R;if(R)rankHome();
  $('rule').textContent=R?'One minute, random people, no autocorrect. Win points for fast clean texts, lose them for slow ones.':endless()?'No timer. Text as long as you want, then tap the back arrow to see how you did.':S.mode=='rush'?`Send as many replies as you can in ${span()}.`:'Every reply gets less time. Leave three people on read and it ends.';
  $('lens').hidden=S.mode!='rush';for(const b of $('lens').children)b.setAttribute('aria-pressed',+b.dataset.s==S.len);
@@ -891,7 +904,7 @@ function pause(){if(G&&G.on&&!G.paused){G.paused=true;$('pause').hidden=false}}
 function resume(){if(!G)return;wake();G.paused=false;G.last=performance.now();$('pause').hidden=true;inp.focus({preventScroll:true})}
 inp.addEventListener('blur',()=>{setTimeout(()=>{if(G&&document.activeElement!=inp)pause();fit()},120)});
 inp.addEventListener('focus',()=>{if(G?.paused)resume();fit();setTimeout(fit,350)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();inp.blur()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();inp.blur()}music()});
 $('pause').onclick=resume;$('quit').onclick=()=>{if(rk&&G&&G.on){if(!(G.ask>G.t)){G.ask=G.t+4;$('pstat').textContent='Tap again to quit, -25';SND.no();return}forfeit()}G&&endless()&&G.sent?over():home()};
 $('lens').onclick=e=>{const b=e.target.closest('button');if(b){S.len=+b.dataset.s;save();home()}};$('thread').onclick=$('goal').onclick=()=>inp.focus({preventScroll:true});
 
@@ -948,6 +961,7 @@ $('codebox').onsubmit=e=>{e.preventDefault();const c=readCode($('code').value);i
  c.prev={mode:S.mode,auto:S.auto,len:S.len};S.mode=c.mode;if(c.mode=='rush')S.len=c.len;S.auto=c.auto;$('code').value='';start(c.id,c)};$('back').onclick=home;
 $('inbox').onclick=e=>{const r=e.target.closest('.row');if(r)start(r.dataset.id)};
 $('mRush').onclick=()=>{S.mode='rush';save();home()};$('mLive').onclick=()=>{S.mode='live';save();home()};$('mRank').onclick=()=>{S.mode='ranked';save();home()};
+$('mus').onclick=()=>{S.mus=S.mus===false;save();$('mus').setAttribute('aria-pressed',S.mus);wake();music()};
 $('snd').onclick=()=>{S.snd=!S.snd;save();$('snd').setAttribute('aria-pressed',S.snd);wake();if(S.snd)setTimeout(()=>SND.ding(),80)};
 $('auto').onchange=e=>{S.auto=e.target.checked;save();home()};
 
