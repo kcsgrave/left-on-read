@@ -718,8 +718,10 @@ const codeOf=score=>[pick,(S.mode=='rush'?'r'+(S.len==60?'':S.len):'s')+(S.auto?
  Points run from 0 up. Every rank is 300 wide with three steps; the top one has no end. Each point total has a pace it expects;
  beat that pace and you climb, miss it and you drop. The first 3 games only place you. */
 const TIERS=[['Butterfingers','#d8a764'],['Slow Replier','#9fb2c8'],['Double Texter','#58b6ff'],['Fast Thumbs','#45d183'],['Thumb Demon','#ff5f5f'],['Untouchable','#ffc933']];
-const need=p=>20+p*.043,tierOf=p=>Math.min(5,p/300|0),step=p=>tierOf(p)==5?'':' '+['III','II','I'][(p%300)/100|0],rankName=p=>TIERS[tierOf(p)][0]+step(p);
+const need=p=>15+p*.0367,tierOf=p=>Math.min(5,p/300|0),step=p=>tierOf(p)==5?'':' '+['III','II','I'][(p%300)/100|0],rankName=p=>TIERS[tierOf(p)][0]+step(p);
 if(!(S.rp>=0))S.rp=0;if(!Array.isArray(S.place))S.place=[];if(!(S.peak>=0))S.peak=0;const placed=()=>S.place.length>=3;
+// ranks got easier in 1.3: points earned before that move up to the same speed on the new ladder
+if(S.rv!=2){if(placed()){const up=p=>p>0?Math.min(3000,Math.round((5+p*.043)/.0367)):0;S.rp=up(S.rp);S.peak=Math.max(S.rp,up(S.peak))}S.rv=2;save()}
 function badge(p){const t=tierOf(p),c=TIERS[t][1],n=t==5?0:3-((p%300)/100|0),pips=t==5?3:4-n;
  return `<svg viewBox="0 0 100 100" aria-hidden="true">${t==4?'<path d="M20 30Q4 18 9 2q9 10 24 14zM80 30Q96 18 91 2q-9 10-24 14z" fill="#8e1626"/>':''}${t==5?'<path d="M26 20L22 2l16 9L50-2l12 13 16-9-4 18z" fill="#ffe27a" stroke="#b87a00" stroke-width="2"/>':''}${t>=3?`<path d="M14 40Q-2 44 2 66q8-2 14 4-4 8 2 16 8-8 12-8zM86 40q16 4 12 26-8-2-14 4 4 8-2 16-8-8-12-8z" fill="${c}" opacity=".65"/>`:''}<path d="M50 12l34 10v28c0 22-16 36-34 44-18-8-34-22-34-44V22z" fill="#1b0d24"/><path d="M50 18l28 8v24c0 18-13 30-28 37-15-7-28-19-28-37V26z" fill="${c}"/><path d="M50 18l28 8v24c0 18-13 30-28 37z" fill="#0000001f"/><path d="M32 36q0-6 6-6h24q6 0 6 6v13q0 6-6 6H49l-9 8 1-8h-3q-6 0-6-6z" fill="#fffaf0"/>${t==0?'<path d="M40 43h.1M50 43h.1M60 43h.1" stroke="#1b0d24" stroke-width="6" stroke-linecap="round"/>':t==4?'<path d="M39 38l7 4M61 38l-7 4M42 46h.1M58 46h.1M44 51q6-4 12 0" stroke="#8e1626" stroke-width="3.400" stroke-linecap="round" fill="none"/>':`<path d="M52 32l-9 12h6l-2 9 10-13h-6z" fill="${t==5?'#e39e00':'#1b0d24'}"/>`}<g fill="#fffaf0">${[0,1,2].slice(0,pips).map(i=>`<circle cx="${50+(i-(pips-1)/2)*11}" cy="71" r="4"/>`).join('')}</g></svg>`}
 const ring=p=>`style="--r:${TIERS[tierOf(p)][1]}"`,bar=(p,w=p)=>{const top=tierOf(p)==5,f=top?100:p%100;return `<div class="rbar"><i style="width:${w==p?f:0}%" data-w="${f}"></i></div><div class="rnum"><span>${p} points</span><span>${top?'Top rank':100-p%100+' to '+rankName(p+100-p%100)}</span></div>`};
@@ -732,10 +734,11 @@ function settle(wpm,acc){const skill=wpm*Math.pow(acc/100,1.5),was=S.rp,had=plac
  if(!had){S.place.push(Math.round(skill));if(placed())S.rp=seat()}
  else S.rp=Math.max(0,Math.min(3000,was+(Math.max(-25,Math.min(40,Math.round((skill-need(was))*1.5)+8))||1)));
  if(placed())S.peak=Math.max(S.peak,S.rp);save();return{was,had}}
-const seat=()=>Math.max(0,Math.min(1350,Math.round((S.place.reduce((a,b)=>a+b)/3-20)/.043))); // rank from the 3 placement games
+const seat=()=>Math.max(0,Math.min(1350,Math.round((S.place.reduce((a,b)=>a+b)/3-15)/.0367))); // rank from the 3 placement games
 function forfeit(){delete S.live;if(placed())S.rp=Math.max(0,S.rp-25);else{S.place.push(0);if(placed()){S.rp=seat();S.peak=S.rp}}save()}
 if(S.live)forfeit(); // closed the game in the middle of a ranked round
 
+const TOP=130; // faster than this on a phone is not real, so it stays off the leaderboard
 /* ---------- leaderboard ----------
  Scores live in a free Firebase database. BOARD is its project name (not a secret). Empty = leaderboard hidden.
  The database only lets people add scores, never change or delete them, so a new best is a new entry and we keep each player's top one. */
@@ -745,20 +748,22 @@ const nick=v=>String(v??'').normalize('NFKC').replace(/[^\p{L}\p{N} ._!-]/gu,'')
 if(!/^[a-z0-9]{12}$/.test(S.pid||'')){S.pid=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghijklmnopqrstuvwxyz012345'[b&31]).join('')}
 const cache={};let tab='w';
 // best timed score on this phone, from any chat and any length
-function myBest(){let m=null;for(const[k,w]of Object.entries(S.best)){const[id,mode,a]=k.split(',');if(!/^rush/.test(mode||'')||!(w>0))continue;if(!m||w>m.w)m={w:Math.min(220,Math.round(w)),c:id,l:+mode.slice(4)||60,x:a=='auto'}}return m}
-async function post(){ // sends only when it beats what was sent before. Offline scores go out next time
+function myBest(){let m=null;for(const[k,w]of Object.entries(S.best)){const[id,mode,a]=k.split(',');if(!/^rush/.test(mode||'')||!(w>0)||Math.round(w)>TOP)continue;if(!m||w>m.w)m={w:Math.round(w),c:id,l:+mode.slice(4)||60,x:a=='auto'}}return m}
+const going={},once=(k,f)=>going[k]||(going[k]=f().finally(()=>{delete going[k]}));
+const post=()=>once('w',send1),postRank=()=>once('r',send2);
+async function send1(){ // sends only when it beats what was sent before. Offline scores go out next time
  const m=myBest();if(!BOARD||!S.nick||!m||(S.sent||0)>=m.w)return;
  try{const q=await fetch(LB+'/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{stringValue:S.nick},w:{integerValue:String(m.w)},c:{stringValue:m.c},l:{integerValue:String(m.l)},x:{booleanValue:m.x},p:{stringValue:S.pid}}})});
   if(q.ok){S.sent=m.w;save();delete cache.w}}catch(e){}
 }
-async function postRank(){ // highest rank reached, sent every 25 points so one climber does not fill the list
+async function send2(){ // highest rank reached, sent every 25 points so one climber does not fill the list
  const v=Math.floor(S.peak/25)*25;if(!BOARD||!S.nick||!placed()||v<1||(S.sentR||0)>=v)return;
  try{const q=await fetch(LB+'/ranked',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{stringValue:S.nick},r:{integerValue:String(v)},p:{stringValue:S.pid}}})});if(q.ok){S.sentR=v;save();delete cache.r}}catch(e){}
 }
 async function load(t,limit=60){
  if(!BOARD){const m=myBest(),n=S.nick||'You';return t=='w'?(m?[{...m,p:S.pid,n}]:[]):placed()&&S.peak>0?[{p:S.pid,n,w:S.peak}]:[]}
- if(cache[t]&&Date.now()-cache[t].at<45000)return cache[t].L;const f0=t=='w'?'w':'r',max=t=='w'?220:3000;
- const q=await fetch(LB+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:t=='w'?'scores':'ranked'}],orderBy:[{field:{fieldPath:f0},direction:'DESCENDING'}],limit}})});
+ if(cache[t]&&Date.now()-cache[t].at<45000)return cache[t].L;const f0=t=='w'?'w':'r',max=t=='w'?TOP:3000;
+ const q=await fetch(LB+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:t=='w'?'scores':'ranked'}],where:{fieldFilter:{field:{fieldPath:f0},op:'LESS_THAN_OR_EQUAL',value:{integerValue:String(max)}}},orderBy:[{field:{fieldPath:f0},direction:'DESCENDING'}],limit}})});
  if(!q.ok)throw 0;const seen=new Set,out=[],D=(await q.json()).filter(d=>d.document);
  for(const d of D){const f=d.document.fields||{},p=f.p?.stringValue,n=nick(f.n?.stringValue),w=+f[f0]?.integerValue;if(!p||seen.has(p)||!n||rude(n)||!(w>0&&w<=max))continue;seen.add(p);out.push({p,n,w,c:f.c?.stringValue,l:+f.l?.integerValue||60,x:!!f.x?.booleanValue})}
  if(out.length<50&&D.length>=60&&limit<240)return load(t,240); // same few people over and over: look further down
