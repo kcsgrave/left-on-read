@@ -1,6 +1,6 @@
 {
- "name": "Left on read",
- "short_name": "Left on read",
+ "name": "left on read",
+ "short_name": "left on read",
  "description": "Thumb typing game",
  "start_url": "./",
  "scope": "./",
