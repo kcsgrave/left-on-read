@@ -86,6 +86,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-he
 #rres{margin-top:12px}#rres .rcard{padding-top:12px}#rres .rcard>svg{width:104px}.gain{font-size:44px;color:#5fe39a}.gain.minus{color:#ff8f9e}
 .tabs{max-width:420px;margin:12px auto 0;background:#ffffff24!important;grid-template-columns:1fr 1fr!important}.tabs [aria-pressed=true]{background:#fff3d1!important;color:#1b0d24!important}
 #boards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#boards button{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:22px;text-align:left;background:linear-gradient(120deg,#4a2f86,#35215f);color:#fff3d1}#boards button+button{background:linear-gradient(120deg,#8a2348,#5a1736)}#boards button:active{transform:scale(.97)}#boards svg{width:42px;flex:none}#boards b{display:block;font-size:17px;line-height:1.15}#boards small{font-size:14px;opacity:.9}
+#movebox{display:grid;gap:10px;padding:12px 2px 0;margin-top:12px;border-top:1px solid var(--line)}#movebox small{display:block;font-size:14px;color:var(--soft)}#movebox .pill{min-height:46px;padding:0 20px}.mrow{display:flex;gap:8px}#mcode{flex:1;min-width:0;height:46px;border:2px solid var(--line);border-radius:16px;background:var(--sheet);color:inherit;font:500 16px Nunito,system-ui,sans-serif;padding:0 12px}#mnote{margin:0;font-weight:700;font-size:15px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#bmove{margin:12px 22px 0;text-align:center;font-size:15px;color:var(--soft)}
+/* Home Screen app: iPhones blur what sits right under the clock */
+@media (display-mode:standalone){.bhead{padding-top:34px}#bback{top:30px}.sky{padding-top:36px}}
 #board{min-height:100%;padding:0 0 44px;background:var(--sheet)}
 .bhead{position:relative;padding:14px 16px 0;background:linear-gradient(#24103a,#6b2a6b 70%,#b3446a);color:#fff3d1;text-align:center;overflow:hidden}.bhead h2{font-size:34px;padding:10px 0 4px}.bhead p{margin:0;font-weight:700;font-size:15px}
 #bback{position:absolute;left:4px;top:10px;width:48px;font-size:32px;line-height:1;padding:0;color:#fff3d1;z-index:1}
@@ -115,7 +118,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-he
   <div id="rank" hidden></div>
   <div id="inbox"></div>
   <div class="opts"><label class="sw" for="auto"><span><b>Allow autocorrect</b><small>Also ignores capitals. Scores are kept separately.</small></span><input type="checkbox" id="auto" role="switch"></label>
-  <form id="codebox"><label for="code">Got challenged?<small>Paste the message or the code. You get the same texts in the same order.</small><input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="kc-rm-4f2k-58"></label><button class="pill">Play</button></form><p id="codeerr" role="status" hidden></p></div>
+  <form id="codebox"><label for="code">Got challenged?<small>Paste the message or the code. You get the same texts in the same order.</small><input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="kc-rm-4f2k-58"></label><button class="pill">Play</button></form><p id="codeerr" role="status" hidden></p>
+  <form id="movebox"><div><b>Move my progress</b><small>Your name, scores and rank are saved in the place you play. Copy your code here, then paste it in the other browser or the Home Screen app. Keep it to yourself.</small></div><button type="button" class="pill" id="mcopy">Copy my code</button><div class="mrow"><label for="mcode" class="sr">Paste your progress code</label><input id="mcode" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste your code"><button class="pill">Load</button></div><p id="mnote" role="status" hidden></p></form></div>
  </div>
 </main>
 
@@ -197,7 +201,7 @@ html.playing,html.playing body{overflow:hidden;overscroll-behavior:none}html.pla
 <section id="board" class="wrap" hidden aria-label="Leaderboard">
  <div class="bhead"><button id="bback" aria-label="Back to inbox">‹</button><h2>Leaderboard</h2><p id="bsub"></p><div class="seg tabs" role="group" aria-label="Which leaderboard"><button id="tW">Best WPM</button><button id="tR">Ranked</button></div><div id="podium"></div></div>
  <ol id="ranks"></ol><p id="bnote" role="status"></p>
- <form class="join" id="bjoin"><label for="bname"><span id="bjt">Get on the leaderboard</span><small>Use a nickname, everyone can see it.</small><input id="bname" maxlength="14" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Nickname"></label><button class="pill" id="bjb">Join</button></form>
+ <form class="join" id="bjoin"><label for="bname"><span id="bjt">Get on the leaderboard</span><small>Use a nickname, everyone can see it.</small><input id="bname" maxlength="14" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Nickname"></label><button class="pill" id="bjb">Join</button></form><p id="bmove" hidden>Already on here? Copy your code where you played, then paste it under Move my progress on the menu.</p>
 </section>
 
 <script>{
@@ -771,7 +775,7 @@ async function load(t,limit=60){
 }
 const lenName=l=>l==30?'30 sec':l/60+' min';
 async function board(t=tab){
- tab=t;const R=t=='r';show('board');$('tW').setAttribute('aria-pressed',!R);$('tR').setAttribute('aria-pressed',R);$('bsub').textContent=R?'Highest rank everybody has reached':'Everybody\'s best words per minute';$('bname').value=S.nick||'';$('bjt').textContent=S.nick?'Change your nickname':'Get on the leaderboard';$('bjb').textContent=S.nick?'Save':'Join';
+ tab=t;const R=t=='r';show('board');$('tW').setAttribute('aria-pressed',!R);$('tR').setAttribute('aria-pressed',R);$('bsub').textContent=R?'Highest rank everybody has reached':'Everybody\'s best words per minute';$('bname').value=S.nick||'';$('bjt').textContent=S.nick?'Change your nickname':'Get on the leaderboard';$('bjb').textContent=S.nick?'Save':'Join';$('bmove').hidden=!!S.nick;
  $('podium').innerHTML='';$('ranks').innerHTML='';$('bnote').textContent='Loading scores...';
  let L;try{await(R?postRank():post());L=await load(t)}catch(e){if(tab!=t)return;$('bnote').textContent=navigator.onLine===false?'You are offline. The leaderboard needs internet.':'The leaderboard is not loading right now. Try again in a bit.';return}
  if(tab!=t)return;const who=id=>C.find(c=>c.id==id)||C[0],pic=(x,m)=>R?badge(x.w):face(who(x.c),m),chat=x=>x.c=='all'?'Everyone':who(x.c).n;
@@ -921,6 +925,25 @@ $('lbopen').onclick=()=>board('w');$('lbrank').onclick=()=>board('r');$('eboard'
 $('bjoin').onsubmit=e=>{e.preventDefault();if(joinAs($('bname').value,$('bname'))){$('bname').blur();delete cache.w;delete cache.r;board()}};
 $('ejoin').onsubmit=e=>{e.preventDefault();if(joinAs($('ename').value,$('ename'))){$('ename').blur();const t=rk?'r':'w';putBack();board(t)}};
 $('again').onclick=()=>rk?ranked():start(pick,chal);
+/* ---------- move progress between browsers ---------- */
+function packSave(){const{nick,pid,best,rp,peak,place,sent,sentR,rv}=S;return'lor1.'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({nick,pid,best,rp,peak,place,sent,sentR,rv})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function readSave(t){try{
+ const m=String(t).replace(/\s+/g,'').match(/lor1\.([\w-]+)/i);if(!m)return null;
+ const o=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),num=(v,hi)=>Math.max(0,Math.min(hi,Number.isFinite(v)?Math.round(v):0));
+ if(!o||typeof o!='object'||!/^[a-z0-9]{12}$/.test(o.pid||''))return null;
+ const best={};for(const[k,v]of Object.entries(o.best||{}))if(/^[a-z]{2,8},[a-z]+\d*,(raw|auto)$/.test(k)&&v>0&&v<1e4)best[k]=v;
+ const n=nick(o.nick);return{nick:n&&!rude(n)?n:'',pid:o.pid,best,rp:num(o.rp,3000),peak:num(o.peak,3000),place:Array.isArray(o.place)?o.place.slice(0,3).map(v=>num(v,220)):[],sent:num(o.sent,220),sentR:num(o.sentR,3000)}
+}catch(e){return null}}
+// keeps the best of both, so loading a code can never lose a score
+function mergeSave(o){
+ for(const[k,v]of Object.entries(o.best))if(!(S.best[k]>=v))S.best[k]=v;
+ if(o.place.length>S.place.length||(o.place.length==S.place.length&&o.peak>S.peak)){S.place=o.place;S.rp=o.rp;S.peak=Math.max(o.peak,o.rp)}
+ if(o.nick||!S.nick){S.nick=o.nick||S.nick;S.pid=o.pid;S.sent=o.sent;S.sentR=o.sentR}
+ delete cache.w;delete cache.r;save()}
+const mnote=t=>{$('mnote').textContent=t;$('mnote').hidden=false};
+$('mcopy').onclick=async()=>{const c=packSave();try{await navigator.clipboard.writeText(c);mnote('Copied. Paste it in the other place and tap Load.')}catch(e){$('mcode').value=c;$('mcode').select();mnote('Hold on the code above and tap Copy.')}};
+$('movebox').onsubmit=e=>{e.preventDefault();const o=readSave($('mcode').value);if(!o){mnote('That code doesn’t look right. Copy the whole thing and try again.');return}
+ mergeSave(o);$('mcode').value='';$('mcode').blur();home();mnote(S.nick?`Welcome back, ${S.nick}.`:'Your progress is here.')};
 $('codebox').onsubmit=e=>{e.preventDefault();const c=readCode($('code').value);if(!c){$('codeerr').textContent='That code doesn’t look right. Paste the whole message your friend sent.';$('codeerr').hidden=false;return}
  c.prev={mode:S.mode,auto:S.auto,len:S.len};S.mode=c.mode;if(c.mode=='rush')S.len=c.len;S.auto=c.auto;$('code').value='';start(c.id,c)};$('back').onclick=home;
 $('inbox').onclick=e=>{const r=e.target.closest('.row');if(r)start(r.dataset.id)};
