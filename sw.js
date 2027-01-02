@@ -1,5 +1,5 @@
 // saves the game for offline play. The name changes with every version, which is what makes phones update
-const V='left-on-read-db6a4a1e';
+const V='left-on-read-40f36f4f';
 // iPhone Home Screen apps can hang on a black screen behind one of these, so there it removes itself
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent);
 self.addEventListener('install',e=>e.waitUntil(IOS?skipWaiting():caches.open(V).then(c=>c.addAll(['./','manifest.webmanifest','icon-192.png','icon-180.png'].map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
